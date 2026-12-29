@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { db } from "@/server/db";
-import { requireVerifiedUser } from "@/server/auth";
+import { auth, requireVerifiedUser } from "@/server/auth";
 import {
   AUTH_ORIGIN,
   VALID_PASSWORD,
@@ -280,6 +280,29 @@ describe("sign-in", () => {
     });
     const payload = await session.json();
     expect(payload).toBeNull();
+  });
+
+  test("1.18 a Google-only account can add a password and then sign in with email", async () => {
+    const email = uniqueEmail("google-password");
+    const { cookie } = await signUpAndVerify(email);
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    await db.delete(accounts).where(eq(accounts.userId, user!.id));
+
+    await expect(
+      auth.api.setPassword({
+        body: { newPassword: "short" },
+        headers: new Headers({ cookie: cookie ?? "" }),
+      }),
+    ).rejects.toThrow();
+
+    await auth.api.setPassword({
+      body: { newPassword: "Valid-Pass7!" },
+      headers: new Headers({ cookie: cookie ?? "" }),
+    });
+    const signedIn = await authRequest("/sign-in/email", {
+      body: { email, password: "Valid-Pass7!" },
+    });
+    expect(signedIn.ok).toBe(true);
   });
 
   test("1.18 changing password ends the other session and a new name is stored", async () => {

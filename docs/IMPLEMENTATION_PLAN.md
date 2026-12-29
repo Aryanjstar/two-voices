@@ -57,7 +57,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - Set security headers and the Content Security Policy here ([ARCHITECTURE.md](./ARCHITECTURE.md) section 12), and `images: { unoptimized: true }`.
 - **Done when:** CI is green, and `/api/health` returns `{"ok":true}`.
 
-#### [ ] Task 2. Sign-in
+#### [x] Task 2. Sign-in
 - **Create:** `server/auth.ts`, `/api/auth/[...all]`, `/sign-in`, account menu, `/privacy`.
 - **Provides:** `requireUser(req): Promise<User>`, `requireVerifiedUser(req): Promise<User>`.
 - Better Auth settings that matter: database sessions; `account.accountLinking.disableImplicitLinking: true`; `emailAndPassword.requireEmailVerification: true`; `minPasswordLength: 12`, `maxPasswordLength: 128`; `revokeSessionsOnPasswordReset: true`; Google scopes `openid email profile` only. Adding a scope or a logo would trigger Google's review.

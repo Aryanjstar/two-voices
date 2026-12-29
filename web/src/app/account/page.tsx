@@ -6,7 +6,12 @@ import { AccountMenu } from "@/ui/AccountMenu";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { AccountForm } from "./AccountForm";
 
-async function AccountContent() {
+async function AccountContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const params = await searchParams;
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect("/sign-in");
 
@@ -33,6 +38,7 @@ async function AccountContent() {
             hasPassword={hasPassword}
             hasGoogle={hasGoogle}
             googleEnabled={googleSignInEnabled()}
+            linkError={params.error}
           />
         </div>
       </main>
@@ -41,10 +47,14 @@ async function AccountContent() {
   );
 }
 
-export default function AccountPage() {
+export default function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   return (
     <Suspense fallback={<p className="page main">Loading your account.</p>}>
-      <AccountContent />
+      <AccountContent searchParams={searchParams} />
     </Suspense>
   );
 }

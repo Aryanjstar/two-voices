@@ -7,6 +7,7 @@ import { passwordProblems } from "@/server/password";
 import { authClient } from "@/ui/auth-client";
 import { authErrorMessage } from "@/ui/auth-errors";
 import { PasswordRules } from "@/ui/PasswordRules";
+import { addPassword } from "./actions";
 
 export function AccountForm({
   name,
@@ -14,16 +15,20 @@ export function AccountForm({
   hasPassword,
   hasGoogle,
   googleEnabled,
+  linkError,
 }: {
   name: string;
   email: string;
   hasPassword: boolean;
   hasGoogle: boolean;
   googleEnabled: boolean;
+  linkError?: string;
 }) {
   const router = useRouter();
   const [nextName, setNextName] = useState(name);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [addingPassword, setAddingPassword] = useState(false);
+  const [passwordReady, setPasswordReady] = useState(hasPassword);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -59,7 +64,7 @@ export function AccountForm({
           >
             Save name
           </button>
-          {hasPassword ? (
+          {passwordReady ? (
             <button
               className="btn"
               type="button"
@@ -67,8 +72,52 @@ export function AccountForm({
             >
               Change password
             </button>
-          ) : null}
+          ) : (
+            <button
+              className="btn"
+              type="button"
+              onClick={() => setAddingPassword((value) => !value)}
+            >
+              Add password
+            </button>
+          )}
         </div>
+        {addingPassword ? (
+          <form
+            className="stack"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (passwordProblems(newPassword).length > 0) {
+                setMessage("Choose a stronger password.");
+                return;
+              }
+              const result = await addPassword(newPassword);
+              if ("error" in result) {
+                setMessage(result.error);
+                return;
+              }
+              setPasswordReady(true);
+              setAddingPassword(false);
+              setNewPassword("");
+              setMessage("Password saved. You can now sign in with email.");
+              router.refresh();
+            }}
+          >
+            <label className="field">
+              New password
+              <input
+                type="password"
+                autoComplete="new-password"
+                aria-describedby="password-rules"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                required
+              />
+            </label>
+            <PasswordRules password={newPassword} id="password-rules" />
+            <button className="btn primary">Save password</button>
+          </form>
+        ) : null}
         {changingPassword ? (
           <form
             className="stack"
@@ -130,8 +179,8 @@ export function AccountForm({
         <h2>Ways to sign in</h2>
         <div className="row between">
           <span>Email and password</span>
-          <span className={hasPassword ? "ok" : "soft"}>
-            {hasPassword ? "On" : "Off"}
+          <span className={passwordReady ? "ok" : "soft"}>
+            {passwordReady ? "On" : "Off"}
           </span>
         </div>
         <div className="row between">
@@ -156,6 +205,13 @@ export function AccountForm({
             <span className="soft">Off</span>
           )}
         </div>
+        {linkError === "email_does_not_match" ? (
+          <p className="err">
+            Use the Google account with the same email as this account.
+          </p>
+        ) : linkError ? (
+          <p className="err">Google could not be linked. Try again.</p>
+        ) : null}
       </section>
       <section
         className="stack"
