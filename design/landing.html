@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two Voices</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..700&family=Anek+Latin:wdth,wght@75..125,400..700&display=swap"><link rel="stylesheet" href="tokens.css">
+<style>
+.hero{padding-block:var(--s6) var(--s5)} .hero h1{font-size:var(--t-hero);max-width:15ch} .hero p{max-width:52ch;margin-block:var(--s4) var(--s5);font-size:1.1875rem}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.score{background:var(--surface);border-block:1px solid var(--line);margin-top:var(--s6);overflow:hidden}
+.lane{position:relative;height:112px;border-bottom:1px solid var(--line)}.lane:last-of-type{border:0}
+.who{position:absolute;left:max(var(--s5),calc((100vw - var(--page))/2 + var(--s5)));top:10px;font-weight:600;font-size:var(--t-sm);z-index:2}
+.say{position:absolute;bottom:14px;left:var(--x);width:var(--w);min-height:50px;border-radius:var(--r-lane);padding:8px 12px;font-size:var(--t-md);line-height:1.25;display:flex;align-items:center;animation:speak .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d);transform-origin:left}
+.a .say{background:var(--a)} .b .say{background:var(--b);color:#fff}
+@keyframes speak{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.gets{display:grid;grid-template-columns:5fr 4fr;gap:var(--s7);padding-block:var(--s7)} .gets dl{margin:0;display:grid;gap:var(--s4)} .gets dt{font-weight:650} .gets dd{margin:0;color:var(--ink-soft)}
+footer{border-top:1px solid var(--line);padding-block:var(--s5)}
+@media(max-width:760px){.gets{grid-template-columns:1fr;gap:var(--s5)}.lane{height:auto;padding:36px var(--s4) var(--s3);display:grid;gap:var(--s2)}.say{position:static;width:auto}.a .say{margin-right:14%}.b .say{margin-left:14%}.who{left:var(--s4)}}
+</style>
+<div class="page"><header class="top"><a class="brand" href="landing.html"><span class="mark"></span>Two Voices</a><a href="#">Sign in</a></header>
+<main class="hero"><h1>Two people talk. Each voice gets its own clean track.</h1><p class="soft">Hold a video or voice call in Hindi, Hinglish or English. Afterwards, download each speaker separately with a transcript that knows who said what.</p><div class="acts"><a class="btn primary" href="#">Continue with Google</a><a class="btn" href="#">Use email</a></div></main></div>
+<section class="score" aria-label="Example conversation, one lane per speaker">
+<div class="lane a"><span class="who">Asha</span><span class="say" style="--x:15%;--w:27%;--d:.1s">कल मैं Chandni Chowk गई थी, parathe were amazing</span><span class="say" style="--x:63%;--w:22%;--d:1.4s">हाँ, but line बहुत लंबी थी</span></div>
+<div class="lane b"><span class="who">Kabir</span><span class="say" style="--x:38%;--w:27%;--d:.8s">अरे वाह! उसी पुरानी shop पर?</span><span class="say" style="--x:82%;--w:16%;--d:2s">Next time साथ चलते हैं</span></div></section>
+<section class="page gets"><h2>When people talk over each other, you still hear both.</h2><dl><div><dt>Recorded on each person's device</dt><dd>The sound is saved before the internet can compress it. A server copy runs alongside in case a tab closes.</dd></div><div><dt>Nothing starts without two yeses</dt><dd>Both people agree to recording first. AI training is a separate choice.</dd></div><div><dt>Checked before you download</dt><dd>Every voice is marked Ready, Usable or Re-record, with the reason.</dd></div></dl></section>
+<footer class="page sm soft">An independent demo project. <a href="#">Privacy</a></footer></html>

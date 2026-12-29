@@ -1,0 +1,11 @@
+{
+  "name": "talk-proof",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@livekit/protocol": "1.56.0",
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.21.0",
+    "playwright-core": "1.66.1"
+  }
+}

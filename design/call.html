@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Call</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..700&family=Anek+Latin:wdth,wght@75..125,400..700&display=swap"><link rel="stylesheet" href="tokens.css">
+<style>
+body{background:var(--stage);color:var(--stage-ink)}.stage{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto auto;gap:var(--s4);padding:var(--s4) var(--s5)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)}.badge{display:inline-flex;align-items:center;gap:var(--s2);background:var(--record);color:#fff;border-radius:99px;padding:6px 14px;font-weight:600;font-size:var(--t-sm)}.badge i{width:9px;height:9px;border-radius:50%;background:#fff}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);min-height:0}.v{position:relative;background:var(--stage-raised);border-radius:var(--r-video);display:grid;place-items:center;min-height:180px;overflow:hidden}.v b{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:2.75rem;font-weight:650;color:var(--ink);background:var(--a)}.v.pb b{background:var(--b);color:#fff}.v span{position:absolute;left:16px;bottom:12px;font-weight:600}
+.lanes{display:grid;gap:4px}.l{height:34px;background:var(--stage-raised);border-radius:var(--r-lane);position:relative;overflow:hidden}.l i{position:absolute;top:5px;bottom:5px;left:var(--x);width:var(--w);border-radius:3px;background:var(--a)}.l.pb i{background:#35B5BF}
+.ctl{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--s3)}.ctl .btn{border-color:var(--stage-soft);color:var(--stage-ink)}.ctl .btn:hover{background:var(--stage-raised)}.ctl .end{background:var(--record);border-color:var(--record);color:#fff}
+@media(max-width:700px){.videos{grid-template-columns:1fr}.stage{padding:var(--s3)}.ctl .btn{padding:0 var(--s4)}}
+</style>
+<div class="stage"><header class="bar"><strong>Food in Delhi</strong><span class="badge" role="status"><i></i>Recording</span><span>12:48</span></header>
+<main class="videos"><div class="v"><b>A</b><span>Asha (you)</span></div><div class="v pb"><b>K</b><span>Kabir</span></div></main>
+<div class="lanes" role="img" aria-label="Last minute of talk: you above, Kabir below"><div class="l"><i style="--x:3%;--w:21%"></i><i style="--x:47%;--w:12%"></i><i style="--x:76%;--w:20%"></i></div><div class="l pb"><i style="--x:21%;--w:25%"></i><i style="--x:57%;--w:20%"></i></div></div>
+<nav class="ctl" aria-label="Call controls"><button class="btn">Mute</button><button class="btn">Turn camera off</button><button class="btn">Devices</button><button class="btn end">End for both</button></nav></div></html>

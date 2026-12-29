@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+*.pem
+*.key
+# Voices, video and transcripts never go in git
+*.wav
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.mp3
+*.mp4
+*.webm
