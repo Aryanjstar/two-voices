@@ -30,13 +30,17 @@ const MESSAGE: Record<ErrorCode, string> = {
   UNAVAILABLE: "This is unavailable just now. Try again.",
 };
 
-export function apiError(code: ErrorCode, reason?: string): Response {
+export function apiError(
+  code: ErrorCode,
+  reason?: string,
+  message?: string,
+): Response {
   return Response.json(
     {
       error: {
         code,
         ...(reason ? { reason } : {}),
-        message: MESSAGE[code],
+        message: message ?? MESSAGE[code],
       },
     },
     { status: STATUS[code] },

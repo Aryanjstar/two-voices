@@ -69,7 +69,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - **ASK** for the Resend key and which verified sending domain to use. Until then print the email link to the local terminal, in development only.
 - **Tests:** 1.1 to 1.6, 1.12, 1.13, 1.18, 6.10.
 
-#### [ ] Task 3. Create, invite, home
+#### [x] Task 3. Create, invite, home
 - **Create:** `server/calls/service.ts`, the slice 1 routes in [API.md](./API.md), `/home`, `/new`, `/j/[code]`, a lobby placeholder.
 - **Provides:** `createCall(userId, input)`, `acceptInvite(userId, code)`, `getCallFor(userId, callId): Promise<CallView | null>`. **Every later route reads a call through `getCallFor`.**
 - **Build from** `design/`: `home`, `home-empty`, `new`, `invite-ready`, `invite`, `link-problem`. The "is in the lobby" banner on `home` waits for task 7.

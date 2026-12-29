@@ -9,9 +9,11 @@ import { GoogleMark } from "@/ui/SiteChrome";
 export function SignInForm({
   googleEnabled,
   oauthError,
+  nextPath = "/home",
 }: {
   googleEnabled: boolean;
   oauthError?: string;
+  nextPath?: string;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -31,7 +33,7 @@ export function SignInForm({
           onClick={() =>
             authClient.signIn.social({
               provider: "google",
-              callbackURL: "/home",
+              callbackURL: nextPath,
               errorCallbackURL: "/sign-in",
             })
           }
@@ -49,7 +51,7 @@ export function SignInForm({
           const result = await authClient.signIn.email({
             email,
             password,
-            callbackURL: "/home",
+            callbackURL: nextPath,
           });
           setPending(false);
           if (result.error) {
@@ -61,7 +63,7 @@ export function SignInForm({
             );
             return;
           }
-          router.push("/home");
+          router.push(nextPath);
           router.refresh();
         }}
       >

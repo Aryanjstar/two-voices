@@ -8,7 +8,9 @@ export const VALID_PASSWORD = "Valid-Pass1!";
 
 export async function resetAuthTables(): Promise<void> {
   mailbox.length = 0;
-  await db.execute(sql`truncate table sessions, accounts, verifications, rate_limits, users cascade`);
+  await db.execute(
+    sql`truncate table call_events, call_participants, calls, sessions, accounts, verifications, rate_limits, users cascade`,
+  );
 }
 
 export function cookieHeader(response: Response): string {

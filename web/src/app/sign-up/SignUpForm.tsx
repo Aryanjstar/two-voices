@@ -8,7 +8,13 @@ import { authErrorMessage } from "@/ui/auth-errors";
 import { PasswordRules } from "@/ui/PasswordRules";
 import { GoogleMark } from "@/ui/SiteChrome";
 
-export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
+export function SignUpForm({
+  googleEnabled,
+  nextPath = "/home",
+}: {
+  googleEnabled: boolean;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -27,7 +33,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
           onClick={() =>
             authClient.signIn.social({
               provider: "google",
-              callbackURL: "/home",
+              callbackURL: nextPath,
               errorCallbackURL: "/sign-in",
             })
           }
@@ -50,7 +56,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
             name,
             email,
             password,
-            callbackURL: "/home",
+            callbackURL: nextPath,
           });
           setPending(false);
           if (result.error) {

@@ -1,0 +1,3 @@
+.facts{list-style:none;margin:0;padding:var(--s4) 0 0;border-top:1px solid var(--line);display:grid;gap:var(--s4)}
+.facts li{display:grid;grid-template-columns:1fr;gap:var(--s3);color:var(--ink-soft)}
+.facts strong{display:block;color:var(--ink)}

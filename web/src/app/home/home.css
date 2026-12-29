@@ -1,0 +1,10 @@
+.list{list-style:none;margin:var(--s5) 0 0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--s4)}
+.r{display:grid;grid-template-columns:4fr 3fr 3fr;gap:var(--s5);align-items:center;padding-block:var(--s4);text-decoration:none;min-width:0}
+.r strong,.r .sm{display:block}
+.r:hover strong:first-child{text-decoration:underline}
+@media(max-width:700px){
+  .r{grid-template-columns:minmax(0,1fr);gap:var(--s2);padding-bottom:var(--s3)}
+  .list li{grid-template-columns:minmax(0,1fr);gap:0}
+  .list li>.btn{margin-bottom:var(--s4);justify-self:start}
+}
