@@ -10,12 +10,16 @@ export default defineConfig({
   test: {
     environment: "node",
     fileParallelism: false,
+    exclude: ["e2e/**", "node_modules/**"],
+    setupFiles: ["./tests/setup.ts"],
     env: {
       DATABASE_URL:
         process.env.DATABASE_URL ??
         "postgres://127.0.0.1:5432/two_voices_test",
       APP_URL: "http://localhost:3000",
       BETTER_AUTH_URL: "http://localhost:3000",
+      BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-12",
+      AUTH_CAPTURE_EMAIL: "1",
     },
   },
 });

@@ -7,6 +7,7 @@ describe("env", () => {
       loadEnv({
         APP_URL: "http://localhost:3000",
         BETTER_AUTH_URL: "http://localhost:3000",
+        BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-12",
       }),
     ).toThrow(/DATABASE_URL/);
   });
@@ -16,6 +17,7 @@ describe("env", () => {
       DATABASE_URL: "postgres://localhost:5432/two_voices",
       APP_URL: "http://localhost:3000",
       BETTER_AUTH_URL: "http://localhost:3000",
+      BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-12",
     });
     expect(env.DATABASE_URL).toBe("postgres://localhost:5432/two_voices");
   });

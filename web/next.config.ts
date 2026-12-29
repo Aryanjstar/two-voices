@@ -46,11 +46,13 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   agentRules: false,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
+  serverExternalPackages: ["drizzle-orm"],
   async headers() {
     return [
       {

@@ -27,6 +27,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/two_voices_test
       APP_URL: http://localhost:3000
       BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: test-secret-test-secret-test-secret-12
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7

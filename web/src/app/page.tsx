@@ -7,10 +7,7 @@ export default function LandingPage() {
       <div className="page">
         <header className="top">
           <Link className="brand" href="/" aria-label="Two Voices, home">
-            <span className="mark"></span>Two Voices{" "}
-            <span className="dev" lang="hi">
-              दो आवाज़
-            </span>
+            <span className="mark"></span>Two Voices
           </Link>
           <nav aria-label="Main">
             <Link className="link" href="/sign-in">
