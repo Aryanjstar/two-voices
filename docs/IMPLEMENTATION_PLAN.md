@@ -42,6 +42,8 @@ proof/               working examples of the hard calls; copy from these, don't 
 
 Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app must refuse to start if a required one is missing.
 
+**Versions, the same on this Mac, in CI and on Azure:** Node 22 (`.nvmrc`; run `nvm use` in every new terminal, because the default here is Node 23, which Vitest and ESLint don't support), PostgreSQL 17, Python 3.12 through `uv`. Install what is missing when a task first needs it: `postgresql@17` (task 1), `livekit` (task 6), Python 3.12 (task 12). Leave the existing PostgreSQL 14 alone; other projects may use it.
+
 **This Mac has 8 GB of memory and no Docker.** Use Homebrew PostgreSQL and `livekit-server --dev` for local work, one dev server at a time, and stop what you start. Build container images with `az acr build`.
 
 ## 3. Tasks
