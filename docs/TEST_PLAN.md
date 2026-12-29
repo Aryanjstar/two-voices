@@ -37,6 +37,9 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 1.13 | FR-1.2 | D | 11 wrong sign-ins in a minute, spread over two app copies | The 11th gets `429` |
 | 1.14 | FR-1.4 | D, E | Partner accepts, closes the tab, opens the same invite again | Back in the same seat, no "full" message |
 | 1.15 | FR-1.4 | D | Accepted call never started, clock moved past 7 days | `expired`; neither person can join |
+| 1.17 | FR-1.3 | E | WhatsApp, copy message and copy link after creating, Hindi title included | Correct text and link each time |
+| 1.18 | FR-1.6 | E | Change name; change password with a second session open; link Google | Name updates, second session ends, Google works |
+| 1.19 | Edge | E | Invite opened with an Instagram and a LinkedIn in-app browser user agent | "Open this in Chrome or Safari" shown |
 | 1.16 | FR-1.5 | D, E | Host, partner and a stranger open `/home` | Both participants see the call; the stranger does not |
 
 ## 3. Slice 2: call
@@ -47,6 +50,8 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 2.2 | FR-2.1 | E | Silent microphone file | Join stays disabled |
 | 2.3 | FR-2.2 | E | Headphones yes, then no | Browser reports processing off, then echo cancellation on |
 | 2.4 | FR-2.3 | L | Mute, camera, change device, leave, end for both | Other side updates within 1 second |
+| 2.17 | FR-2.6 | E | Partner opens the lobby, then closes it | Host's lobby and dashboard show it within 10 seconds, clear within 20 |
+| 2.18 | Design | E | Every page at 360, 390, 820, 1280 and 1720 wide, and 844 by 390 sideways | No sideways scroll, no cut-off labels, call controls always visible |
 | 2.15 | FR-2.3 | E | Each of the four camera on/off pairs; then no camera at all | Everyone joins; voices work in all of them |
 | 2.16 | FR-2.3 | E | Partner's screen, then partner leaves and returns | "Leave" but no "End for both"; rejoins the live call |
 | 2.5 | FR-2.3 | E | Partner calls the end-for-both route | `HOST_ONLY` |

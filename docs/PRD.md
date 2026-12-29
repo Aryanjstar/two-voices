@@ -76,13 +76,17 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-1.2 Email and password.** Verification and reset by email. A new password needs at least **12 characters** (maximum 128) with a small letter, a capital letter, a number and a symbol, and must not appear in a public list of leaked passwords. The rules show under the field and tick off as the person types. AC: the server applies the same rules on sign-up, reset and change, whatever the browser sent; too many sign-in attempts are slowed down; an unverified account cannot create or join a conversation. Sign-in and reset messages do not reveal whether an account exists.
 
-**FR-1.3 Create.** Title, type (speech sample or interview), language (Hindi, Hinglish, English), optional topic and up to 50 key words. AC: the invite link can be copied straight away.
+**FR-1.3 Create.** Title, type (speech sample or interview), language (Hindi, Hinglish, English), optional topic and up to 50 key words. After saving, the host sees a ready-written message with the link, and can send it on WhatsApp (a plain `wa.me` link), copy the message, or copy the link alone. AC: the invite link can be copied straight away; the message names the title and language and contains no personal details. The topic is shown to both people during the call.
 
 **FR-1.4 Invite.** The first signed-in person other than the host takes seat B. AC: a third person sees "This conversation is full". The invite works **more than once for the two people in the call**: opening it again takes them back to the lobby, the call or the result. Both can join whenever they like, but the call must **start within 7 days** of being created; after that it expires, even if the partner had accepted. If the wrong person took the seat, the host cancels and makes a new conversation.
 
 **FR-1.5 Dashboard.** `/home` lists every conversation the person hosted or joined, newest first, with title, partner, date, length and status. Opening one shows its recording, transcript and downloads. AC: host and partner both see the same conversation; nobody else does; an unstarted one offers "Copy link" to the host; each finished one shows the date its files will be deleted (FR-6.2).
 
+**FR-1.6 Account page.** Change name or password, link Google, sign out. AC: a changed name is used in new calls; a password change ends the person's other sessions.
+
 ### Slice 2: call
+
+**FR-2.6 Who is there.** The lobby and dashboard say when the other person is in the lobby. AC: shown within 10 seconds of arriving and gone within 20 seconds of closing the page. Before the partner accepts, the host sees "Nobody has joined yet".
 
 **FR-2.1 Lobby check.** Camera preview, live mic level, device choice, and fix-it steps when permission is blocked. AC: with a silent or blocked mic, Join stays disabled and the page says what to do.
 
@@ -186,6 +190,7 @@ Speech-data sellers commonly list 48 kHz / 24-bit WAV, one track per speaker, wi
 | Offline for more than 5 minutes | Device capture stops by itself; the rest comes from the server copy |
 | Recorder busy | Voice recording is kept first; the page says video is unavailable |
 | Call under 10 seconds | Kept, marked "Too short", no transcript |
+| Invite opened inside another app's browser (Instagram, LinkedIn) | Google blocks sign-in there. The page says "Open this in Chrome or Safari" with a Copy link button |
 | Browser lacks required features | The lobby names a browser that works |
 
 ## 10. Success

@@ -1,6 +1,6 @@
 # Two Voices: visual design
 
-The eight pages in [`/design`](../design) are the reference: landing, sign-in, home, new, invite, lobby, call and result. Open them in a browser, or see the pictures in [`/design/screens`](../design/screens). Copy `design/tokens.css` into the app unchanged and build every screen from it.
+Open [`/design/index.html`](../design/index.html) in a browser: every screen, in the order the host and the partner meet them. Pictures at desktop and phone size are in [`/design/screens`](../design/screens). Copy `tokens.css` and `components.css` into the app and build from those classes. The people are drawings that stand in for real video.
 
 ## The idea
 
@@ -23,19 +23,34 @@ One family in two scripts: **Anek Latin** and **Anek Devanagari** (open licence)
 | Say what happens: "Join and record", "End for both" | "Submit", "Proceed", "Oops" |
 | Show grade as a word plus reason | Show a score or colour alone |
 | Animate only the landing lanes on load, and changes the person caused | Fade sections in on scroll |
+| Use the seats: solid for someone who is here, dashed outline for an empty place | Use stock photos of people |
 | Honour reduced motion | Put arrows, emoji or "·" between items |
 
-## Notes on the other screens
+## What each person needs
 
-| Screen | Layout |
+| Moment | Host wants to know | Partner wants to know | Where we answer |
+|---|---|---|---|
+| Before | What do I send? Has anyone joined? | Who is this, is it safe, what will it cost me in effort? | `invite-ready`, `home`, `invite` |
+| Signing in | Quick, no fuss | Will I lose my invite? | `sign-in` names the host and conversation, and returns there |
+| Lobby | Can I be heard? Is Kabir here? | Can I say no? | `lobby`, `lobby-partner`, `lobby-mic-blocked` |
+| Waiting | Did my link work? | | `call-waiting`, with the link to resend |
+| Talking | Is it really recording? What do we talk about? | Am I muted? How do I get out? | Badge, lanes that move with each voice, topic line, labelled buttons |
+| Trouble | Is the recording lost? | | `call-reconnecting`, `call-not-recording` |
+| Ending | Will I end it for Kabir too? | Can I leave without ending it? | `call-end` asks first; the partner has only "Leave" |
+| Just after | Can I close this? | Can I close this? | `saving` says no and why, `processing` says yes |
+| Later | Is it good enough? Where are the files? | Do I get a copy? Can I take it back? | `result`, `result-partner`, `share`, `withdraw`, `delete` |
+
+## Layout at each width
+
+| Width | Behaviour |
 |---|---|
-| `/home` | Heading, "New conversation" button, then one full-width row per conversation: title, partner, date, a small two-lane strip, status word. The whole row is the link |
-| `/new` | One column, at most 560px. Title, language, type; "Add topic and key words" opens the rest. After saving, show the invite link with "Copy link" |
-| `/sign-in` | One column, at most 400px. Google first, then email. Password rules sit under the field and tick off while typing. Errors sit under their field |
-| `/j/[code]` | "Kabir invited you to talk", title, language, one button |
-| `/s/[token]` | The result page without share, delete or account links |
-| `/privacy` | Plain text, at most 68 characters per line |
-| Processing | The result page itself. Each lane fills as that voice's upload finishes; then the current step in words |
+| Over 960px | Result page: player and transcript left, downloads right |
+| 821 to 960px | Result page becomes one column: player, downloads, transcript |
+| 820px and under | Forms fill the width and the two-seat picture is hidden, except on `invite`, where it comes first |
+| 700px and under | Videos stack. Dialogs rise from the bottom. Landing lanes become a back-and-forth |
+| 480px and under | Main buttons are full width |
+| Taller than wide, any size | The two videos stack, so faces are not cropped |
+| Phone sideways | Videos side by side, lanes hidden, controls stay |
 
 ## States every screen needs
 

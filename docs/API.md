@@ -42,6 +42,7 @@ A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON
 | `POST /calls/:id/cancel` | Host | Cancel before it starts | 1 |
 | `GET /invites/:code` | Anyone with the link | Title, host's first name, language, expiry, whether the seat is free. Nothing else. Rate limited | 1 |
 | `POST /invites/:code/accept` | User | Take seat B. Calling again as host or partner returns the same call, not an error | 1 |
+| `POST /calls/:id/presence` | Participant | The lobby sends this every 5 seconds; returns whether the other person is there | 2 |
 | `POST /calls/:id/token` | Participant | 5-minute room token and server address | 2 |
 | `POST /calls/:id/end` | Host | End for both | 2 |
 | `POST /webhooks/livekit` | LiveKit, signed | Joins, leaves, recording results | 2 |

@@ -49,7 +49,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 ### Slice 1: sign in and invite
 
 #### [ ] Task 1. App skeleton, database, health, logging
-- **Create:** `web/`, the landing page from `design/landing.html`, `env.ts`, `server/db/schema.ts` (all slice 1 tables in [DATABASE.md](./DATABASE.md)), first migration, `server/log.ts`, `GET /api/health`, `.github/workflows/ci.yml` (lint, types, unit, database tests against a PostgreSQL service).
+- **Create:** `web/`, the landing page from `design/landing.html`, shared parts from `design/components.css`, `env.ts`, `server/db/schema.ts` (all slice 1 tables in [DATABASE.md](./DATABASE.md)), first migration, `server/log.ts`, `GET /api/health`, `.github/workflows/ci.yml` (lint, types, unit, database tests against a PostgreSQL service).
 - **Provides:** `db`; `log(event: string, fields: LogFields): void`; `apiError(code: ErrorCode, reason?: string): Response`.
 - `log` accepts only known field names. Test: passing `email`, `token`, `url` or `text` throws in tests and is dropped in production.
 - Set security headers and the Content Security Policy here ([ARCHITECTURE.md](./ARCHITECTURE.md) section 12), and `images: { unoptimized: true }`.
@@ -62,18 +62,18 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - **Provides:** `passwordProblems(password: string): PasswordProblem[]` in `server/password.ts`, shared by the form and the server. `PasswordProblem` is `too_short | too_long | no_lower | no_upper | no_number | no_symbol`. Better Auth checks length only, so run this in a `hooks.before` for `/sign-up/email`, `/reset-password` and `/change-password`, returning `WEAK_PASSWORD`.
 - Add Better Auth's `haveIBeenPwned()` plugin. It is free and sends only the first 5 characters of a hash, never the password. If that service is down, show "We couldn't check this password. Try again." Use a stub in tests. Keep Better Auth's built-in `scrypt` hashing.
 - Rate limits: `rateLimit.storage: "database"`, because two app copies don't share memory; sign-in 10 per minute per address. Set the client address header for Container Apps, or every visitor looks like one address.
-- **Build from** `design/sign-in.html`.
+- **Build from** `design/`: `sign-in`, `sign-up`, `check-email`, `reset`, `account`, `privacy`. The two-seat picture on the right is decoration; hide it on phones.
 - Do not store Google access tokens. Google's redirect addresses are already registered for localhost and the live site.
 - **ASK** for the Resend key and which verified sending domain to use. Until then print the email link to the local terminal, in development only.
-- **Tests:** 1.1 to 1.6, 1.12, 1.13, 6.10.
+- **Tests:** 1.1 to 1.6, 1.12, 1.13, 1.18, 6.10.
 
 #### [ ] Task 3. Create, invite, home
 - **Create:** `server/calls/service.ts`, the slice 1 routes in [API.md](./API.md), `/home`, `/new`, `/j/[code]`, a lobby placeholder.
 - **Provides:** `createCall(userId, input)`, `acceptInvite(userId, code)`, `getCallFor(userId, callId): Promise<CallView | null>`. **Every later route reads a call through `getCallFor`.**
-- **Build from** `design/home.html`, `design/new.html` and `design/invite.html`.
+- **Build from** `design/`: `home`, `home-empty`, `new`, `invite-ready`, `invite`, `link-problem`. The "is in the lobby" banner on `home` waits for task 7.
 - `acceptInvite` returns the same call when a participant opens the link again. A call still `open` after 7 days becomes `expired`: check it on read now, and let the task 6 ticker update the row.
 - `acceptInvite` locks the call row, then inserts the seat. The unique rules decide a race, not an earlier read.
-- **Tests:** 1.7 to 1.11, 1.14 to 1.16.
+- **Tests:** 1.7 to 1.11, 1.14 to 1.17, 1.19.
 
 #### [ ] Task 4. Put it online
 - **Create:** `infra/app.bicep`, `infra/deploy-app.sh`: container registry, Container Apps environment, web app (0.5 vCPU, 1 GB, minimum 2 copies), PostgreSQL B2s, `capture` storage account, queue, Application Insights, managed identities. Region Central India, group `rg-ch-talk`.
@@ -96,10 +96,10 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - **Tests:** 2.5, 2.8, 2.10, 2.11.
 
 #### [ ] Task 7. Lobby and call screens
-- **Build** `/c/[id]/lobby` and `/c/[id]/call` from `design/lobby.html` and `design/call.html`. Consent stays hidden until task 8. The host sees "Leave" and "End for both"; the partner sees only "Leave". No camera is never an error.
+- **Build** `/c/[id]/lobby` and `/c/[id]/call` from `design/`: `lobby`, `lobby-partner`, `lobby-mic-blocked`, `call`, `call-partner`, `call-waiting`, `call-reconnecting`, `call-not-recording`, `call-end`. Add `POST /calls/:id/presence` and the lobby banner on `/home`. Consent stays hidden until task 8. The host sees "Leave" and "End for both"; the partner sees only "Leave". No camera is never an error.
 - Open the microphone **once** and publish that same track, with DTX off and the high-quality mono speech setting. Studio: `echoCancellation`, `noiseSuppression` and `autoGainControl` all `false`. Standard: only echo cancellation on. Read back `track.getSettings()` and store what the browser really applied.
 - Handle LiveKit's duplicate-identity disconnect: "You opened this call in another tab."
-- **Tests:** 2.1 to 2.4, 2.6, 2.7, 2.9, 2.12, 2.15, 2.16.
+- **Tests:** 2.1 to 2.4, 2.6, 2.7, 2.9, 2.12, 2.15 to 2.18.
 
 ### Slice 3: consent and capture
 
@@ -156,7 +156,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 
 #### [ ] Task 16. Result page and late pieces
 - **Create:** `/c/[id]` result page, `GET /calls/:id/progress`, `GET /calls/:id/transcript`, `POST /calls/:id/retry`, and `POST /files/:id/url` for `play` only.
-- **Build from** `design/result.html`. Play the two `preview` files with one shared clock. Poll progress every 3 seconds and stop when finished.
+- **Build from** `design/`: `saving`, `processing`, `result`, `result-partner`. Leave out Share, Downloads and choices until tasks 17 to 19. Play the two `preview` files with one shared clock. Poll progress every 3 seconds and stop when finished.
 - **Tests:** 4.2 (**ASK**, needs two laptops), 4.12, 4.13, 5.1, 5.2.
 
 ### Slice 5: download and share
@@ -167,6 +167,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - **Tests:** 5.3 to 5.7, 4.11.
 
 #### [ ] Task 18. Share links
+- **Build from** `design/share.html` and `design/shared.html`.
 - **Create:** the share routes in [API.md](./API.md) and `/s/[token]`.
 - **Provides:** `resolveShare(token): Promise<ShareView | null>`. Unknown, expired and revoked all return `null` and show one identical page.
 - **Tests:** 5.8 to 5.10.
@@ -174,6 +175,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 ### Slice 6: hardening and hand-in
 
 #### [ ] Task 19. Delete, purge, alerts, reconciler
+- **Build from** `design/withdraw.html` and `design/delete.html`.
 - **Create:** `DELETE /calls/:id`, the nightly purge, alerts, and a reconciler that compares our rows with LiveKit and storage.
 - Files first, then rows. Alert when a recording or job is stuck for 15 minutes.
 - **Tests:** 6.1 to 6.9.

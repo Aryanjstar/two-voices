@@ -48,6 +48,7 @@ Everyone signs in. There are no guests and no site admin in v1.
 | `/c/[id]` | Result: processing progress, player, transcript, quality, downloads, sharing |
 | `/j/[code]` | Invite link; sign in, then take the second seat |
 | `/s/[token]` | Shared result, no sign-in |
+| `/account` | Name, password, link Google, sign out |
 | `/privacy` | What is recorded, why, who sees it, how to delete it |
 
 ## Build order

@@ -77,6 +77,7 @@ Indexes: `(host_user_id, created_at desc)`, `(recording_status, updated_at)` for
 | capture_mode | text null | `studio`, `standard` |
 | client_info | jsonb | browser family, OS family, sample rate, Bluetooth suspected. No device names |
 | first_joined_at, last_left_at | timestamptz null | |
+| last_seen_at | timestamptz null | set by the lobby every 5 seconds; "in the lobby" means within the last 15 seconds |
 
 The two unique rules make a third person impossible, even if two people open the link at the same instant.
 Index: `(user_id, call_id)`.
