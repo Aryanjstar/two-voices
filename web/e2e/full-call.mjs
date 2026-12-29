@@ -1,7 +1,7 @@
 // One real two-person call: sign up, agree, talk, record, end, download.
 // Runs the local app against the real call and recording machines.
 // Needs: LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, APP_LOG (dev server log), HOST_WAV, PARTNER_WAV.
-import { chromium } from "@playwright/test";
+import { chromium, devices } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -83,9 +83,12 @@ async function signUp(page, name, email) {
 }
 signUp.used = 0;
 
+// PARTNER_DEVICE="Pixel 7" joins the partner from a phone-sized touch screen.
+const phone = process.env.PARTNER_DEVICE ? devices[process.env.PARTNER_DEVICE] : {};
+const READY_MS = Number(process.env.READY_SECONDS ?? 240) * 1000;
 const [ba, bb] = await Promise.all([open(process.env.HOST_WAV), open(process.env.PARTNER_WAV)]);
 const host = await (await ba.newContext({ acceptDownloads: true })).newPage();
-const partner = await (await bb.newContext({ acceptDownloads: true })).newPage();
+const partner = await (await bb.newContext({ ...phone, acceptDownloads: true })).newPage();
 for (const [n, p] of [["host", host], ["partner", partner]]) {
   p.setDefaultTimeout(20000);
   p.on("pageerror", (e) => say(n, "page error", e.message.slice(0, 200)));
@@ -135,6 +138,7 @@ try {
     if (!(heard.peak > 0.02) || !heard.playing) throw new Error("no sound from the other person");
   }));
   await host.screenshot({ path: `${OUT}/call.png` });
+  await partner.screenshot({ path: `${OUT}/call-partner.png` });
   await partner.getByRole("button", { name: "Mute", exact: true }).click();
   await wait(1500);
   await partner.getByRole("button", { name: "Unmute" }).click();
@@ -143,7 +147,7 @@ try {
   await host.getByRole("dialog").getByRole("button", { name: "End for both" }).click();
   await Promise.all([host, partner].map((p) => p.waitForURL(/\/c\/[^/]+$/, { timeout: 60000 })));
   say("ended, both on the result page");
-  await Promise.all([host, partner].map((p) => p.getByText(/Your conversation is ready|Audio is ready|could not be prepared/).waitFor({ timeout: 240000 })));
+  await Promise.all([host, partner].map((p) => p.getByText(/Your conversation is ready|Audio is ready|could not be prepared/).waitFor({ timeout: READY_MS })));
   say("result:", await host.locator(".lead").first().innerText());
   await host.locator(".turns li").first().waitFor({ timeout: 10000 }).catch(() => say("no transcript lines"));
   const playing = await host.evaluate(async () => {

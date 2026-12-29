@@ -270,8 +270,8 @@ resource web 'Microsoft.App/containerApps@2025-07-01' = if (deployApp) {
           name: 'web'
           image: containerImage
           resources: {
-            cpu: json('2')
-            memory: '4Gi'
+            cpu: json('4.0')
+            memory: '8Gi'
           }
           env: [
             { name: 'NODE_ENV', value: 'production' }

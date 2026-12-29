@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { Readable } from "node:stream";
 import { DefaultAzureCredential } from "@azure/identity";
 import {
   BlobSASPermissions,
@@ -57,6 +59,44 @@ export async function uploadBlob(
   await blob.uploadData(data, {
     blobHTTPHeaders: { blobContentType: contentType },
   });
+}
+
+export async function downloadBlobToFile(blobPath: string, filePath: string): Promise<void> {
+  await service("egress").getContainerClient(RECORDINGS).getBlobClient(blobPath).downloadToFile(filePath);
+}
+
+export async function uploadBlobFile(
+  blobPath: string,
+  filePath: string,
+  contentType: string,
+): Promise<void> {
+  await service("egress")
+    .getContainerClient(RECORDINGS)
+    .getBlockBlobClient(blobPath)
+    .uploadFile(filePath, { blobHTTPHeaders: { blobContentType: contentType } });
+}
+
+export async function uploadBlobStream(
+  blobPath: string,
+  chunks: AsyncIterable<Buffer>,
+  contentType: string,
+): Promise<{ bytes: number; sha256: string }> {
+  const hash = createHash("sha256");
+  let bytes = 0;
+  async function* counted() {
+    for await (const chunk of chunks) {
+      hash.update(chunk);
+      bytes += chunk.length;
+      yield chunk;
+    }
+  }
+  await service("egress")
+    .getContainerClient(RECORDINGS)
+    .getBlockBlobClient(blobPath)
+    .uploadStream(Readable.from(counted(), { objectMode: false }), 8 * 1024 * 1024, 4, {
+      blobHTTPHeaders: { blobContentType: contentType },
+    });
+  return { bytes, sha256: hash.digest("hex") };
 }
 
 export async function deleteBlob(blobPath: string): Promise<void> {

@@ -1,5 +1,7 @@
 # Two Voices: system design
 
+> This is the full design. Two parts are not in the running version yet: the separate Python worker (processing runs inside the web app) and merging the lossless on-device recording into the final files (downloads come from the server recording).
+
 **Version:** 1.2 · **Date:** 29 December 2026
 
 How the system runs. Requirements are in the [PRD](./PRD.md), tables in [DATABASE.md](./DATABASE.md), routes in [API.md](./API.md), sources in the [research report](./RESEARCH.md).

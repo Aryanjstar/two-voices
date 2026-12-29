@@ -456,3 +456,33 @@ describe("transcript and quality on ordinary calls", () => {
     expect(report.reasons).toEqual(["This track is the server copy."]);
   });
 });
+
+describe("ZIP built from disk", () => {
+  test("5.4 the streamed ZIP opens and keeps every file unchanged", async () => {
+    const { execFileSync } = await import("node:child_process");
+    const { mkdtempSync, readFileSync, rmSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { zipChunks } = await import("@/server/recording/pack");
+    const dir = mkdtempSync(join(tmpdir(), "zip-test-"));
+    try {
+      const big = Buffer.alloc(3_000_000, 7);
+      writeFileSync(join(dir, "big.wav"), big);
+      const parts: Buffer[] = [];
+      for await (const part of zipChunks([
+        { name: "x/big.wav", path: join(dir, "big.wav") },
+        { name: "x/हिन्दी.txt", data: Buffer.from("नमस्ते") },
+      ])) parts.push(part);
+      writeFileSync(join(dir, "out.zip"), Buffer.concat(parts));
+      const read = execFileSync("python3", [
+        "-c",
+        "import sys,zipfile,hashlib;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print([(n,hashlib.sha256(z.read(n)).hexdigest()) for n in z.namelist()][0][1], len(z.namelist()))",
+        join(dir, "out.zip"),
+      ]).toString().trim();
+      const { sha256 } = await import("@/server/recording/pack");
+      expect(read).toBe(`${sha256(readFileSync(join(dir, "big.wav")))} 2`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

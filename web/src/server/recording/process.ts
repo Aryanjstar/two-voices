@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -19,15 +19,22 @@ import {
 import { uuidv7 } from "@/server/ids";
 import { finishJob, queueSteps } from "@/server/jobs/run";
 import { log } from "@/server/log";
-import { downloadBlob, uploadBlob } from "@/server/storage/blob";
+import {
+  downloadBlobToFile,
+  uploadBlob,
+  uploadBlobFile,
+  uploadBlobStream,
+} from "@/server/storage/blob";
 import { latinize } from "./latin";
 import {
-  buildZip,
+  hashFile,
   safePackName,
   sha256,
   trainingAllowed,
   transcriptSrt,
   transcriptTxt,
+  zipChunks,
+  type ZipSource,
 } from "./pack";
 import { analyseWav, speechSegments } from "./quality";
 import { transcribeFile, type TranscriptPhrase } from "./transcribe";
@@ -35,7 +42,7 @@ import { transcribeFile, type TranscriptPhrase } from "./transcribe";
 const execFileAsync = promisify(execFile);
 
 async function runFfmpeg(args: string[]): Promise<void> {
-  await execFileAsync("ffmpeg", ["-y", ...args], { timeout: 120_000 });
+  await execFileAsync("ffmpeg", ["-y", ...args], { timeout: 600_000 });
 }
 
 export function mergeTurns(
@@ -83,8 +90,8 @@ async function retryTranscript(
   try {
     const leftPath = path.join(dir, "a.wav");
     const rightPath = path.join(dir, "b.wav");
-    await writeFile(leftPath, await downloadBlob(left.blobPath));
-    await writeFile(rightPath, await downloadBlob(right.blobPath));
+    await downloadBlobToFile(left.blobPath, leftPath);
+    await downloadBlobToFile(right.blobPath, rightPath);
     const [leftTurns, rightTurns] = await Promise.all([
       transcribeFile(leftPath, language),
       transcribeFile(rightPath, language),
@@ -137,8 +144,21 @@ async function retryTranscript(
   }
 }
 
+// Each copy of the app prepares one call at a time. Long recordings are large,
+// so several ending together wait their turn instead of filling the memory.
+const queued = new Map<string, Promise<void>>();
+let tail: Promise<void> = Promise.resolve();
+
 export async function processCall(callId: string): Promise<void> {
-  await withLock(`process:${callId}`, () => processOnce(callId));
+  const waiting = queued.get(callId);
+  if (waiting) return waiting;
+  const run = tail.then(async () => {
+    await withLock(`process:${callId}`, () => processOnce(callId));
+  });
+  tail = run.catch(() => undefined);
+  const tracked = run.finally(() => queued.delete(callId));
+  queued.set(callId, tracked);
+  return tracked;
 }
 
 async function processOnce(callId: string): Promise<void> {
@@ -189,7 +209,7 @@ async function processOnce(callId: string): Promise<void> {
     const leftPath = path.join(dir, "a.wav");
     const rightPath = path.join(dir, "b.wav");
     const stereoPath = path.join(dir, "stereo.wav");
-    await writeFile(oggPath, await downloadBlob(audio.blobPath));
+    await downloadBlobToFile(audio.blobPath, oggPath);
     await runFfmpeg([
       "-i",
       oggPath,
@@ -222,13 +242,13 @@ async function processOnce(callId: string): Promise<void> {
 
     const leftWav = await readFile(leftPath);
     const rightWav = await readFile(rightPath);
-    const stereoWav = await readFile(stereoPath);
+    const stereoHash = await hashFile(stereoPath);
     const leftBlob = `calls/${callId}/speaker_a.wav`;
     const rightBlob = `calls/${callId}/speaker_b.wav`;
     const stereoBlob = `calls/${callId}/conversation_stereo.wav`;
-    await uploadBlob(leftBlob, leftWav, "audio/wav");
-    await uploadBlob(rightBlob, rightWav, "audio/wav");
-    await uploadBlob(stereoBlob, stereoWav, "audio/wav");
+    await uploadBlobFile(leftBlob, leftPath, "audio/wav");
+    await uploadBlobFile(rightBlob, rightPath, "audio/wav");
+    await uploadBlobFile(stereoBlob, stereoPath, "audio/wav");
 
     const video = recordings.find(
       (row) => row.kind === "video" && row.status === "complete",
@@ -254,7 +274,7 @@ async function processOnce(callId: string): Promise<void> {
         kind: "stereo",
         source: "server",
         blobPath: stereoBlob,
-        bytes: stereoWav.length,
+        bytes: (await stat(stereoPath)).size,
       },
       {
         participantId: null,
@@ -294,7 +314,7 @@ async function processOnce(callId: string): Promise<void> {
             : file.kind === "track"
               ? sha256(rightWav)
               : file.kind === "stereo"
-                ? sha256(stereoWav)
+                ? stereoHash
                 : null,
         isCurrent: true,
       });
@@ -450,7 +470,7 @@ async function processOnce(callId: string): Promise<void> {
           files: {
             speaker_a: sha256(leftWav),
             speaker_b: sha256(rightWav),
-            stereo: sha256(stereoWav),
+            stereo: stereoHash,
           },
         },
         null,
@@ -458,10 +478,10 @@ async function processOnce(callId: string): Promise<void> {
       ),
       "utf8",
     );
-    const zipFiles: { name: string; data: Buffer }[] = [
-      { name: `${packLabel}/speaker_a.wav`, data: leftWav },
-      { name: `${packLabel}/speaker_b.wav`, data: rightWav },
-      { name: `${packLabel}/conversation_stereo.wav`, data: stereoWav },
+    const zipFiles: ZipSource[] = [
+      { name: `${packLabel}/speaker_a.wav`, path: leftPath },
+      { name: `${packLabel}/speaker_b.wav`, path: rightPath },
+      { name: `${packLabel}/conversation_stereo.wav`, path: stereoPath },
       { name: `${packLabel}/transcript.txt`, data: txt },
       { name: `${packLabel}/transcript.srt`, data: srt },
       { name: `${packLabel}/transcript.json`, data: json },
@@ -470,17 +490,14 @@ async function processOnce(callId: string): Promise<void> {
       { name: `${packLabel}/manifest.json`, data: manifest },
     ];
     if (video) {
-      zipFiles.push({
-        name: `${packLabel}/conversation.mp4`,
-        data: await downloadBlob(video.blobPath),
-      });
+      const videoPath = path.join(dir, "video.mp4");
+      await downloadBlobToFile(video.blobPath, videoPath);
+      zipFiles.push({ name: `${packLabel}/conversation.mp4`, path: videoPath });
     }
-    const zip = buildZip(zipFiles);
     const extras = [
       { kind: "transcript_txt", blobPath: `calls/${callId}/transcript.txt`, data: txt, type: "text/plain" },
       { kind: "transcript_srt", blobPath: `calls/${callId}/transcript.srt`, data: srt, type: "text/plain" },
       { kind: "transcript_json", blobPath: `calls/${callId}/transcript.json`, data: json, type: "application/json" },
-      { kind: "pack", blobPath: `calls/${callId}/${packLabel}.zip`, data: zip, type: "application/zip" },
     ];
     for (const extra of extras) {
       await uploadBlob(extra.blobPath, extra.data, extra.type);
@@ -496,6 +513,20 @@ async function processOnce(callId: string): Promise<void> {
         isCurrent: true,
       });
     }
+    // The ZIP goes to storage as it is built, so its size never sits in memory.
+    const packPath = `calls/${callId}/${packLabel}.zip`;
+    const pack = await uploadBlobStream(packPath, zipChunks(zipFiles), "application/zip");
+    await db.insert(mediaFiles).values({
+      id: uuidv7(),
+      callId,
+      participantId: null,
+      kind: "pack",
+      source: "server",
+      blobPath: packPath,
+      bytes: pack.bytes,
+      sha256: pack.sha256,
+      isCurrent: true,
+    });
     await finishJob(callId, "package", "done");
 
     await db
