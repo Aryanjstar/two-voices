@@ -8,8 +8,12 @@ export const VALID_PASSWORD = "Valid-Pass1!";
 
 export async function resetAuthTables(): Promise<void> {
   mailbox.length = 0;
+  const host = new URL(process.env.DATABASE_URL ?? "postgres://missing").hostname;
+  if (!["127.0.0.1", "localhost"].includes(host)) {
+    throw new Error("Tests clear tables, so they only run on a local database");
+  }
   await db.execute(
-    sql`truncate table call_events, call_participants, calls, sessions, accounts, verifications, rate_limits, users cascade`,
+    sql`truncate table quality_reports, jobs, capture_chunks, capture_takes, share_links, transcript_turns, transcripts, media_files, server_recordings, consents, webhook_events, call_events, call_participants, calls, sessions, accounts, verifications, rate_limits, users cascade`,
   );
 }
 

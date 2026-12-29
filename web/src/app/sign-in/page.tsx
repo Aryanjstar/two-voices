@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { googleSignInEnabled } from "@/server/auth";
 import { getInvite } from "@/server/calls/service";
+import { redirectIfSignedIn } from "@/server/signed-in";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { SignInSeats } from "@/ui/Seats";
 import { safeNextPath } from "@/ui/safe-next";
@@ -19,6 +20,7 @@ async function SignInContent({
 }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params.next);
+  await redirectIfSignedIn(nextPath);
   const inviteCode = inviteCodeFromNext(nextPath);
   const invite = inviteCode ? await getInvite(inviteCode) : null;
   const signUpHref =

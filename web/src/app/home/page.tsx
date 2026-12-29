@@ -6,6 +6,7 @@ import { auth } from "@/server/auth";
 import { languageLabel, listCallsFor } from "@/server/calls/service";
 import { AccountMenu } from "@/ui/AccountMenu";
 import { CopyButton } from "@/ui/CopyButton";
+import { ResumeUploads } from "@/ui/ResumeUploads";
 import { SignUpSeats } from "@/ui/Seats";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import "./home.css";
@@ -41,6 +42,7 @@ async function HomeContent() {
   return (
     <>
       <SiteHeader nav={<AccountMenu name={session.user.name} />} />
+      <ResumeUploads userId={session.user.id} />
       <main>
         {calls.length === 0 ? (
           <div className="page split">
@@ -70,13 +72,34 @@ async function HomeContent() {
                 New conversation
               </Link>
             </div>
+            {calls
+              .filter((call) => call.partnerInLobby && call.status !== "ended")
+              .map((call) => {
+                const name =
+                  call.seat === "a" ? call.partnerName : call.hostName;
+                return (
+                  <section className="next" aria-label="Ready to start" key={call.id}>
+                    <div>
+                      <h2>{name} is in the lobby</h2>
+                      <p>
+                        {call.title}, in {languageLabel(call.language)}
+                      </p>
+                    </div>
+                    <Link className="btn" href={`/c/${call.id}/lobby`}>
+                      Join {name}
+                    </Link>
+                  </section>
+                );
+              })}
             <ul className="list">
               {calls.map((call) => {
                 const status = statusLine(call);
                 const href =
-                  call.status === "open" && call.seat === "a" && !call.partnerName
-                    ? `/c/${call.id}/invite`
-                    : `/c/${call.id}/lobby`;
+                  call.status === "ended"
+                    ? `/c/${call.id}`
+                    : call.status === "open" && call.seat === "a" && !call.partnerName
+                      ? `/c/${call.id}/invite`
+                      : `/c/${call.id}/lobby`;
                 const partnerBit = call.partnerName
                   ? call.seat === "a"
                     ? `, with ${call.partnerName}`

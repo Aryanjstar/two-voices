@@ -6,8 +6,9 @@
 #   MEDIA_LOCATION=southeastasia CALL_SIZE=Standard_D8as_v7 RECORDER_SIZE=Standard_D16als_v7 ./deploy-media.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-RG=rg-ch-talk; LOC=centralindia; MLOC=${MEDIA_LOCATION:-centralindia}; CS=${CALL_SIZE:-Standard_DC4s_v3}; RS=${RECORDER_SIZE:-Standard_DC8s_v3}; LK=v1.14.1; EG=v1.16.0
-S=$(az account show --query id -o tsv | shasum | cut -c1-8); KV=chtalk-kv-$S; SA=chtalkegress$S; LABEL=ch-talk-$S; HOST=$LABEL.$MLOC.cloudapp.azure.com
+RG=rg-ch-talk; LOC=centralindia; MLOC=${MEDIA_LOCATION:-centralindia}; CS=${CALL_SIZE:-Standard_DC4s_v3}; RS=${RECORDER_SIZE:-Standard_DC8s_v3}; LK=v1.14.1; EG=v1.16.0; C4=v2.11.3
+S=$(az account show --query id -o tsv | shasum | cut -c1-8); KV=chtalk-kv-$S; SA=chtalkegress$S; LABEL=ch-talk-$S
+RTC=${RTC_HOST:-rtc.aryanjaiswal.in}; TURN=${TURN_HOST:-turn.aryanjaiswal.in}
 WH=""; [ -z "${APP_URL:-}" ] || WH="webhook: { api_key: chtalk, urls: [ \"$APP_URL/api/webhooks/livekit\" ] }"
 T=$(mktemp -d); chmod 700 "$T"; trap 'rm -rf "$T"' EXIT
 az keyvault show -n "$KV" -o none 2>/dev/null || az keyvault create -n "$KV" -g $RG -l $LOC --enable-rbac-authorization false --tags project=ch-talk -o none
@@ -32,15 +33,52 @@ rtc: { tcp_port: 7881, port_range_start: 50000, port_range_end: 60000, use_exter
 redis: { address: "127.0.0.1:6379", password: "$RP" }
 keys: { chtalk: "$LS" }
 room: { empty_timeout: 120, departure_timeout: 120, max_participants: 4 }
-turn: { enabled: true, domain: "$HOST", udp_port: 3478 }
+turn: { enabled: true, domain: "$TURN", tls_port: 5349, udp_port: 3478, external_tls: true }
 $WH
 Y
-echo "$HOST { 
- reverse_proxy 127.0.0.1:7880
-}" >Caddyfile
+cat >caddy.yaml <<Y
+logging:
+  logs:
+    default:
+      level: INFO
+storage:
+  module: file_system
+  root: /data
+apps:
+  tls:
+    certificates:
+      automate:
+        - $RTC
+        - $TURN
+  layer4:
+    servers:
+      main:
+        listen: [":443"]
+        routes:
+          - match:
+              - tls:
+                  sni:
+                    - "$TURN"
+            handle:
+              - handler: tls
+              - handler: proxy
+                upstreams:
+                  - dial: ["localhost:5349"]
+          - match:
+              - tls:
+                  sni:
+                    - "$RTC"
+            handle:
+              - handler: tls
+                connection_policies:
+                  - alpn: ["http/1.1"]
+              - handler: proxy
+                upstreams:
+                  - dial: ["localhost:7880"]
+Y
 docker run -d --restart always --name redis --network host redis:7-alpine redis-server --bind 0.0.0.0 --requirepass "$RP"
 docker run -d --restart always --name livekit --network host -v /opt/talk/livekit.yaml:/l.yaml:ro livekit/livekit-server:$LK --config /l.yaml
-docker run -d --restart always --name caddy --network host -v /opt/talk/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy:/data caddy:2-alpine
+docker run -d --restart always --name caddy --network host -v /opt/talk/caddy.yaml:/etc/caddy.yaml:ro -v caddy:/data livekit/caddyl4:$C4 run --config /etc/caddy.yaml --adapter yaml
 X
 cat >"$T/rec" <<X
 $docker_init

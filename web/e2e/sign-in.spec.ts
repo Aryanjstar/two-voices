@@ -147,6 +147,31 @@ test("1.4 sign up, verify, sign out, reset password, sign in", async ({
   await expect(page).toHaveURL(/\/home/);
 });
 
+test("signed-in session survives opening sign-in and going back", async ({
+  page,
+  request,
+}) => {
+  const email = emailFor("stay");
+  await page.goto("/sign-up");
+  await page.getByLabel("Name").fill("Asha Rao");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  const captured = await request.get("/api/test/mailbox");
+  const mail = (await captured.json()) as { url: string };
+  await page.goto(mail.url);
+  await expect(page).toHaveURL(/\/home/);
+
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL(/\/home/);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Conversations" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/home/);
+  await expect(page.getByRole("heading", { name: /conversation/i })).toBeVisible();
+});
+
 test("1.18 change name, change password, link Google control is present", async ({
   page,
   request,

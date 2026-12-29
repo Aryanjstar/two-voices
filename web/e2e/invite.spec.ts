@@ -95,9 +95,11 @@ test("1.16 host, partner and a stranger open /home", async ({ browser }) => {
   await partnerPage.goto("/home");
   await strangerPage.goto("/home");
 
-  await expect(hostPage.getByText("College stories")).toBeVisible();
-  await expect(partnerPage.getByText("College stories")).toBeVisible();
-  await expect(strangerPage.getByText("College stories")).toHaveCount(0);
+  const callTitle = (p: typeof hostPage) =>
+    p.locator("strong", { hasText: "College stories" });
+  await expect(callTitle(hostPage)).toBeVisible();
+  await expect(callTitle(partnerPage)).toBeVisible();
+  await expect(callTitle(strangerPage)).toHaveCount(0);
 
   await hostContext.close();
   await partnerContext.close();

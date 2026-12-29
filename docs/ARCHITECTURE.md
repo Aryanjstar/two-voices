@@ -50,7 +50,7 @@ flowchart LR
 | Call VM | Azure `DC4s_v3`, Central India | 4 physical cores, 32 GB, $0.404/hour. Runs only the live call. Used as an ordinary machine: it was the family with free capacity in India on 29 December 2026 |
 | Recording VM | Azure `DC8s_v3`, Central India | 8 physical cores, 64 GB, $0.808/hour. Kept away from the live call. Both machines are off during the build and stay on for the whole review period |
 | App hosting | Azure Container Apps and Jobs | Always-on web app, worker runs only when needed |
-| Database | Azure PostgreSQL Flexible Server B2s, Drizzle | Related data, unique rules, transactions |
+| Database | Azure PostgreSQL Flexible Server `Standard_D2ds_v5`, Drizzle | Related data, unique rules, transactions. B2s is not available in Central India |
 | Files | Azure Blob, private | Two accounts, explained in section 9 |
 | Sign-in | Better Auth | Google plus email and password, sessions in our database. The Google button hides itself if no client is configured |
 | Email | Resend | Already used in our other projects |
@@ -216,7 +216,7 @@ Every line has `ts, level, service, event, call_id, participant_id, trace_id`, p
 - Files private by default; links short-lived; share tokens stored only as hashes.
 - Rate limits on sign-in, reset, invite and share routes.
 - Secrets in Key Vault. The browser never receives the LiveKit secret or a storage key.
-- VMs: the recording VM has no public ports and reaches LiveKit and Redis over a private network. SSH closed by default, automatic security updates, LiveKit versions pinned and patched. Open ports on the call VM: 443, 80 (certificates), TCP 7881, UDP 3478 (relay) and 50000-60000. Networks that allow only port 443 need the relay over TLS, added in slice 2.
+- VMs: the recording VM has no public ports and reaches LiveKit and Redis over a private network. SSH closed by default, automatic security updates, LiveKit versions pinned and patched. Open ports on the call VM: 443, 80 (certificates), TCP 7881, UDP 3478 (relay) and 50000-60000. LiveKit's `caddyl4` shares port 443 by name: `rtc.aryanjaiswal.in` reaches signalling on 7880, and `turn.aryanjaiswal.in` reaches TURN on 5349 with TLS ended at Caddy.
 - Next.js image optimisation off, since it is unused and had serious bugs in 2026.
 - Content Security Policy that names only our own address, LiveKit and Blob. Titles, names and transcripts are always shown as plain text.
 - Download names are cleaned: Hindi letters kept, slashes and control characters removed.

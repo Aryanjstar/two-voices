@@ -1,3 +1,5 @@
+.next{display:flex;justify-content:space-between;gap:var(--s4);align-items:center;background:var(--ink);color:#fff;border-radius:var(--r-video);padding:var(--s4) var(--s5);margin-top:var(--s5)}
+.next .btn{background:#fff;border-color:#fff;color:var(--ink)}
 .list{list-style:none;margin:var(--s5) 0 0;padding:0;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--s4)}
 .r{display:grid;grid-template-columns:4fr 3fr 3fr;gap:var(--s5);align-items:center;padding-block:var(--s4);text-decoration:none;min-width:0}

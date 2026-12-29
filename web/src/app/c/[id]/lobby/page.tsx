@@ -1,12 +1,14 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/server/auth";
+import { loadNotice } from "@/server/calls/consent";
 import { getCallFor, languageLabel } from "@/server/calls/service";
 import { AccountMenu } from "@/ui/AccountMenu";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { LinkProblem } from "@/ui/LinkProblem";
+import { LobbyClient } from "./LobbyClient";
+import "./lobby.css";
 
 async function LobbyContent({
   params,
@@ -27,7 +29,7 @@ async function LobbyContent({
       />
     );
   }
-  if (call.status === "cancelled" || call.status === "ended") {
+  if (call.status === "cancelled") {
     return (
       <LinkProblem
         name={session.user.name}
@@ -36,29 +38,30 @@ async function LobbyContent({
       />
     );
   }
+  if (call.status === "ended") redirect(`/c/${id}`);
 
-  const role = call.seat === "a" ? "host" : "partner";
+  const otherName = call.seat === "a" ? call.partnerName : call.hostName;
+  const [english, hindi] = await Promise.all([
+    loadNotice("en"),
+    loadNotice("hi"),
+  ]);
+
   return (
     <>
       <SiteHeader nav={<AccountMenu name={session.user.name} />} />
       <main>
         <div className="page main stack lg">
-          <h1>{call.title}</h1>
-          <p className="lead">
-            You are the {role}. {languageLabel(call.language)}.
-            {call.partnerName
-              ? ` ${call.seat === "a" ? call.partnerName : call.hostName} is in this conversation.`
-              : " Waiting for the other person."}
-          </p>
-          <p className="soft">
-            Microphone checks and joining the call come next. You can leave this
-            page and open the invite link again.
-          </p>
-          <div className="row acts">
-            <Link className="btn" href="/home">
-              Back to conversations
-            </Link>
+          <div>
+            <h1>{call.title}</h1>
+            <p className="soft">
+              {languageLabel(call.language)}
+              {otherName ? `, with ${otherName}` : ""}.{" "}
+              {otherName
+                ? `${otherName} is invited.`
+                : "Nobody has joined yet."}
+            </p>
           </div>
+          <LobbyClient call={call} english={english} hindi={hindi} />
         </div>
       </main>
       <SiteFooter />

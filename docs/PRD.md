@@ -88,7 +88,7 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-2.6 Who is there.** The lobby and dashboard say when the other person is in the lobby. AC: shown within 10 seconds of arriving and gone within 20 seconds of closing the page. Before the partner accepts, the host sees "Nobody has joined yet".
 
-**FR-2.1 Lobby check.** Camera preview, live mic level, device choice, and fix-it steps when permission is blocked. AC: with a silent or blocked mic, Join stays disabled and the page says what to do.
+**FR-2.1 Lobby check.** Camera preview, live mic level, device choice, and fix-it steps when permission is blocked. AC: with a blocked mic, Join stays disabled and the page says what to do. With a silent mic, the page says it has not heard you, but Join still works.
 
 **FR-2.2 Headphones.** The lobby asks for wired headphones. AC: "Yes" selects **Studio** capture (no echo, noise or volume processing). "No" selects **Standard** (echo cancellation on), and the report says so. A likely Bluetooth microphone gets a warning, since it often lowers audio quality.
 

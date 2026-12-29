@@ -1,7 +1,7 @@
 # Two Voices: database design
 
 **Version:** 1.3 · **Date:** 29 December 2026
-**Engine:** PostgreSQL on Azure Flexible Server B2s, Central India. Drizzle owns all migrations.
+**Engine:** PostgreSQL on Azure Flexible Server `Standard_D2ds_v5`, Central India. Drizzle owns all migrations. B2s was refused in this region.
 
 Expected size: about 50 conversations a month. One 60-minute call adds roughly 1,440 piece rows and under 2,000 transcript turns, so ordinary indexes are enough.
 

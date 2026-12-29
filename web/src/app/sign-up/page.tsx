@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { googleSignInEnabled } from "@/server/auth";
+import { redirectIfSignedIn } from "@/server/signed-in";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { SignUpSeats } from "@/ui/Seats";
 import { safeNextPath } from "@/ui/safe-next";
@@ -13,6 +14,7 @@ async function SignUpContent({
 }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params.next);
+  await redirectIfSignedIn(nextPath);
   const signInHref =
     nextPath === "/home"
       ? "/sign-in"

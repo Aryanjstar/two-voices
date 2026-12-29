@@ -1,0 +1,16 @@
+{
+  "version": "2027-01",
+  "locale": "en",
+  "title": "Do you agree to be recorded?",
+  "paragraphs": [
+    "Your voice, video and transcript are saved for 90 days on servers in India.",
+    "You and the other person can play and download them. The host can share a private link.",
+    "You can withdraw later, but copies already downloaded cannot be called back.",
+    "AI training is a separate choice. Saying no does not stop the call."
+  ],
+  "record": "Record this conversation",
+  "training": "Also allow it to be used to train AI",
+  "trainingHint": "Optional. Your choice doesn't affect the call.",
+  "adult": "I am 18 or older",
+  "hindiLink": "हिन्दी में पढ़ें"
+}

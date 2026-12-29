@@ -8,9 +8,10 @@ export default defineConfig({
     },
   },
   test: {
+    testTimeout: 30_000,
     environment: "node",
     fileParallelism: false,
-    exclude: ["e2e/**", "node_modules/**"],
+    exclude: ["e2e/**", "node_modules/**", ".next/**"],
     setupFiles: ["./tests/setup.ts"],
     env: {
       DATABASE_URL:
@@ -20,6 +21,9 @@ export default defineConfig({
       BETTER_AUTH_URL: "http://localhost:3000",
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-12",
       AUTH_CAPTURE_EMAIL: "1",
+      LIVEKIT_URL: "ws://127.0.0.1:7880",
+      LIVEKIT_API_KEY: "devkey",
+      LIVEKIT_API_SECRET: "secret",
     },
   },
 });

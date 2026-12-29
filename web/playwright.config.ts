@@ -35,7 +35,14 @@ export default defineConfig({
     env: {
       ...process.env,
       AUTH_CAPTURE_EMAIL: "1",
+      // Tests read emails from the local mailbox; never send real ones.
+      RESEND_API_KEY: "",
     },
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chrome",
+      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+    },
+  ],
 });

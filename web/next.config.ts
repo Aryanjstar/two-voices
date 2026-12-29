@@ -16,13 +16,25 @@ function blobHost(account: string | undefined): string | undefined {
   return `${account}.blob.core.windows.net`;
 }
 
-const livekitHost = hostFromUrl(process.env.LIVEKIT_URL);
+const livekitHost = hostFromUrl(process.env.LIVEKIT_URL) ?? "rtc.aryanjaiswal.in";
 const captureHost = blobHost(process.env.CAPTURE_ACCOUNT);
-const egressHost = blobHost(process.env.EGRESS_ACCOUNT);
+const egressHost =
+  blobHost(process.env.EGRESS_ACCOUNT) ??
+  "chtalkegress54ad62e1.blob.core.windows.net";
 
 const connectSrc = ["'self'"];
-if (livekitHost) {
-  connectSrc.push(`https://${livekitHost}`, `wss://${livekitHost}`);
+connectSrc.push(`https://${livekitHost}`, `wss://${livekitHost}`);
+if (isDev) {
+  connectSrc.push(`http://${livekitHost}`, `ws://${livekitHost}`);
+  connectSrc.push("http://127.0.0.1:7880", "ws://127.0.0.1:7880");
+}
+if (livekitHost.startsWith("rtc.")) {
+  const turnHost = `turn.${livekitHost.slice(4)}`;
+  connectSrc.push(
+    `https://${turnHost}`,
+    `wss://${turnHost}`,
+    `turns://${turnHost}:443`,
+  );
 }
 if (captureHost) connectSrc.push(`https://${captureHost}`);
 if (egressHost) connectSrc.push(`https://${egressHost}`);
@@ -39,6 +51,7 @@ const csp = [
   "font-src 'self'",
   `connect-src ${connectSrc.join(" ")}`,
   `media-src ${mediaSrc.join(" ")}`,
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -47,12 +60,13 @@ const csp = [
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   agentRules: false,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
-  serverExternalPackages: ["drizzle-orm"],
+  serverExternalPackages: ["drizzle-orm", "livekit-server-sdk"],
   async headers() {
     return [
       {

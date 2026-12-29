@@ -77,20 +77,20 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - `acceptInvite` locks the call row, then inserts the seat. The unique rules decide a race, not an earlier read.
 - **Tests:** 1.7 to 1.11, 1.14 to 1.17, 1.19.
 
-#### [ ] Task 4. Put it online
-- **Create:** `infra/app.bicep`, `infra/deploy-app.sh`: container registry, Container Apps environment, web app (0.5 vCPU, 1 GB, minimum 2 copies), PostgreSQL B2s, `capture` storage account, queue, Application Insights, managed identities. Region Central India, group `rg-ch-talk`.
+#### [x] Task 4. Put it online
+- **Create:** `infra/app.bicep`, `infra/deploy-app.sh`: container registry, Container Apps environment, web app (0.5 vCPU, 1 GB, minimum 2 copies), PostgreSQL `Standard_D2ds_v5`, `capture` storage account, queue, Application Insights, managed identities. Region Central India, group `rg-ch-talk`. B2s was the first choice; Azure refused it in Central India (`SkuNotAvailable`, Burstable unavailable).
 - PostgreSQL needs TLS and accepts connections only from Azure services and the developer's address.
 - **ASK** before adding DNS. Records: `talk` (CNAME to the web app, plus its `asuid` TXT record) and `rtc`, `turn` (A records to the call machine's IP). Name servers are `nsone.net`, which usually means the zone is managed in Netlify; check there.
 - **Done when:** 1.1 and 1.4 pass on the live address with a second account.
 
 ### Slice 2: the call
 
-#### [ ] Task 5. Media machines ready
+#### [x] Task 5. Media machines ready
 - Run `APP_URL=https://talk.aryanjaiswal.in ./infra/deploy-media.sh`. Startup settings apply only to new machines, so delete the two VMs first.
 - Add the relay over TLS for networks that allow only port 443: replace the `caddy` container with LiveKit's `livekit/caddyl4`, routing by name. `turn.` goes to LiveKit's TURN port 5349 with `external_tls: true`; `rtc.` goes to 7880.
 - **Tests:** 2.13. The simple two-browser proof is `proof/call.mjs`.
 
-#### [ ] Task 6. Room token, webhooks, ticker
+#### [x] Task 6. Room token, webhooks, ticker
 - **Create:** `POST /calls/:id/token`, `POST /calls/:id/end`, `POST /calls/:id/client-events`, `POST /webhooks/livekit`, `server/livekit/client.ts`, `server/jobs/ticker.ts`.
 - **Provides:** `applyCallEvent(callId, event): Promise<void>`, the only function that changes `calls.status`.
 - Token: identity is the **participant id**, one room, 5 minutes, `canPublishData: false`. Verify a webhook against the raw body, store its id, then act.
@@ -105,7 +105,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 
 ### Slice 3: consent and capture
 
-#### [ ] Task 8. Consent
+#### [x] Task 8. Consent
 - **Create:** the notice in English and Hindi as versioned files in `web/content/consent/`, `POST /calls/:id/consents`.
 - **Provides:** `bothAgreed(tx, callId): Promise<boolean>`, using the newest row per person.
 - **ASK:** a Hindi speaker reads the Hindi text before launch.

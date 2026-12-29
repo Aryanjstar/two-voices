@@ -10,6 +10,7 @@ import {
 import { getEnv } from "@/server/env";
 import { randomToken, uuidv7 } from "@/server/ids";
 import { log } from "@/server/log";
+import { applyCallEvent } from "./events";
 import { CallFailure } from "./errors";
 
 export type CallKind = "sample" | "interview";
@@ -39,6 +40,8 @@ export type CallView = {
   inviteUrl: string;
   hostUserId: string;
   hostName: string;
+  userId: string;
+  participantId: string;
   seat: Seat;
   partnerName: string | null;
   createdAt: string;
@@ -63,6 +66,7 @@ export type CallListItem = {
   endedAt: string | null;
   purgeAfter: string | null;
   durationMs: number | null;
+  partnerInLobby: boolean;
 };
 
 export type InviteView = {
@@ -193,6 +197,8 @@ async function toView(
     inviteUrl: inviteUrlFor(call.inviteCode),
     hostUserId: call.hostUserId,
     hostName: host?.displayName ?? "",
+    userId: participant.userId,
+    participantId: participant.id,
     seat: participant.seat as Seat,
     partnerName: partner?.displayName ?? null,
     createdAt: call.createdAt.toISOString(),
@@ -312,6 +318,15 @@ export async function listCallsFor(
       row.call.startedAt && row.call.endedAt
         ? row.call.endedAt.getTime() - row.call.startedAt.getTime()
         : null;
+    const people = await db
+      .select()
+      .from(callParticipants)
+      .where(eq(callParticipants.callId, row.call.id));
+    const partner = people.find((person) => person.id !== row.participant.id);
+    const partnerInLobby = Boolean(
+      partner?.lastSeenAt &&
+        Date.now() - partner.lastSeenAt.getTime() <= 15_000,
+    );
     items.push({
       id: view.id,
       title: view.title,
@@ -328,6 +343,7 @@ export async function listCallsFor(
       endedAt: view.endedAt,
       purgeAfter: view.purgeAfter,
       durationMs,
+      partnerInLobby,
     });
   }
   return items;
@@ -456,13 +472,9 @@ export async function cancelCall(userId: string, callId: string): Promise<CallVi
   if (view.status !== "open") {
     throw new CallFailure("CONFLICT", "CALL_ENDED");
   }
-  await db
-    .update(calls)
-    .set({ status: "cancelled", updatedAt: new Date() })
-    .where(eq(calls.id, callId));
+  await applyCallEvent(callId, { type: "cancelled" });
   const updated = await getCallFor(userId, callId);
   if (!updated) throw new CallFailure("NOT_FOUND");
-  log("call.cancelled", { call_id: callId });
   return updated;
 }
 

@@ -16,6 +16,7 @@ const envSchema = z.object({
   CAPTURE_ACCOUNT: optionalString,
   EGRESS_ACCOUNT: optionalString,
   SPEECH_ENDPOINT: optionalString,
+  AZURE_CLIENT_ID: optionalString,
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
 });

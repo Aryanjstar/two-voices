@@ -2,6 +2,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { GET as getCallRoute } from "@/app/api/calls/[id]/route";
 import { POST as cancelCallRoute } from "@/app/api/calls/[id]/cancel/route";
+import { POST as clientEventsRoute } from "@/app/api/calls/[id]/client-events/route";
+import { POST as endCallRoute } from "@/app/api/calls/[id]/end/route";
+import { POST as tokenRoute } from "@/app/api/calls/[id]/token/route";
 import { GET as listCallsRoute, POST as createCallRoute } from "@/app/api/calls/route";
 import { POST as acceptInviteRoute } from "@/app/api/invites/[code]/accept/route";
 import { GET as getInviteRoute } from "@/app/api/invites/[code]/route";
@@ -62,6 +65,24 @@ async function api(
   if (cancelMatch) {
     return cancelCallRoute(request, {
       params: Promise.resolve({ id: cancelMatch[1]! }),
+    });
+  }
+  const tokenMatch = path.match(/^\/api\/calls\/([^/]+)\/token$/);
+  if (tokenMatch) {
+    return tokenRoute(request, {
+      params: Promise.resolve({ id: tokenMatch[1]! }),
+    });
+  }
+  const endMatch = path.match(/^\/api\/calls\/([^/]+)\/end$/);
+  if (endMatch) {
+    return endCallRoute(request, {
+      params: Promise.resolve({ id: endMatch[1]! }),
+    });
+  }
+  const eventsMatch = path.match(/^\/api\/calls\/([^/]+)\/client-events$/);
+  if (eventsMatch) {
+    return clientEventsRoute(request, {
+      params: Promise.resolve({ id: eventsMatch[1]! }),
     });
   }
   const inviteMatch = path.match(/^\/api\/invites\/([^/]+)$/);
@@ -238,9 +259,29 @@ describe("calls", () => {
       method: "POST",
       cookie: stranger.cookie,
     });
+    const tokenResponse = await api(`/api/calls/${created.call.id}/token`, {
+      method: "POST",
+      cookie: stranger.cookie,
+      body: { captureMode: "studio" },
+    });
+    const endResponse = await api(`/api/calls/${created.call.id}/end`, {
+      method: "POST",
+      cookie: stranger.cookie,
+    });
+    const eventsResponse = await api(
+      `/api/calls/${created.call.id}/client-events`,
+      {
+        method: "POST",
+        cookie: stranger.cookie,
+        body: { events: [{ type: "network_quality", rttMs: 80 }] },
+      },
+    );
 
     expect(getResponse.status).toBe(404);
     expect(cancelResponse.status).toBe(404);
+    expect(tokenResponse.status).toBe(404);
+    expect(endResponse.status).toBe(404);
+    expect(eventsResponse.status).toBe(404);
     expect(await getCallFor(stranger.user.id, created.call.id)).toBeNull();
   });
 

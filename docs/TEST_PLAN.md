@@ -47,7 +47,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | # | Covers | Kind | Test | Expected |
 |---|---|---|---|---|
 | 2.1 | FR-2.1 | E | Mic blocked, then allowed | Join disabled with steps, then enabled |
-| 2.2 | FR-2.1 | E | Silent microphone file | Join stays disabled |
+| 2.2 | FR-2.1 | E | Silent microphone file | Page says it has not heard you; Join still works, so a quiet voice is never locked out |
 | 2.3 | FR-2.2 | E | Headphones yes, then no | Browser reports processing off, then echo cancellation on |
 | 2.4 | FR-2.3 | L | Mute, camera, change device, leave, end for both | Other side updates within 1 second |
 | 2.17 | FR-2.6 | E | Partner opens the lobby, then closes it | Host's lobby and dashboard show it within 10 seconds, clear within 20 |

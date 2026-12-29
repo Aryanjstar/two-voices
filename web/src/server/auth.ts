@@ -112,6 +112,10 @@ export const auth = betterAuth({
       disableImplicitLinking: true,
     },
   },
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
   rateLimit: {
     enabled: true,
     storage: "database",
