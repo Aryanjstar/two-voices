@@ -1,0 +1,6 @@
+@import "../ui/tokens.css";
+@import "../ui/components.css";
+
+:root {
+  --font: var(--font-anek-latin), var(--font-anek-devanagari), system-ui, sans-serif;
+}

@@ -50,7 +50,7 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 
 ### Slice 1: sign in and invite
 
-#### [ ] Task 1. App skeleton, database, health, logging
+#### [x] Task 1. App skeleton, database, health, logging
 - **Create:** `web/`, the landing page from `design/landing.html`, shared parts from `design/components.css`, `env.ts`, `server/db/schema.ts` (all slice 1 tables in [DATABASE.md](./DATABASE.md)), first migration, `server/log.ts`, `GET /api/health`, `.github/workflows/ci.yml` (lint, types, unit, database tests against a PostgreSQL service).
 - **Provides:** `db`; `log(event: string, fields: LogFields): void`; `apiError(code: ErrorCode, reason?: string): Response`.
 - `log` accepts only known field names. Test: passing `email`, `token`, `url` or `text` throws in tests and is dropped in production.

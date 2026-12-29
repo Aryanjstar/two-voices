@@ -1,0 +1,21 @@
+import path from "node:path";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "./src"),
+    },
+  },
+  test: {
+    environment: "node",
+    fileParallelism: false,
+    env: {
+      DATABASE_URL:
+        process.env.DATABASE_URL ??
+        "postgres://127.0.0.1:5432/two_voices_test",
+      APP_URL: "http://localhost:3000",
+      BETTER_AUTH_URL: "http://localhost:3000",
+    },
+  },
+});

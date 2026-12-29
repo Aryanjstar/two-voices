@@ -1,0 +1,32 @@
+/* Single source of design values. Copy into the app unchanged. Speaker A is always marigold, speaker B always peacock. */
+:root{
+  --ground:#F1F4FA; --surface:#FFFFFF; --ink:#1B1F4B; --ink-soft:#555A80; --line:#D3D9E8; --control-line:#7B82A6;
+  --a:#F5B400; --a-tint:#FFEFC2; --a-ink:#6B4A00;
+  --b:#0B7A83; --b-tint:#D3EEF0; --b-ink:#075058;
+  --record:#C5203E; --record-tint:#FBE3E7; --ok:#1C7044;
+  --stage:#14173A; --stage-raised:#252A5C; --stage-ink:#F1F4FA; --stage-soft:#B4BADB;
+  --font:"Anek Latin","Anek Devanagari",system-ui,sans-serif;
+  --t-xs:.8125rem; --t-sm:.9375rem; --t-md:1.0625rem; --t-lg:1.375rem; --t-xl:2rem; --t-hero:clamp(2.5rem,6.2vw,4.75rem);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px; --s7:64px; --s8:104px;
+  --r-control:10px; --r-lane:4px; --r-video:18px; --page:1160px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:450 var(--t-md)/1.5 var(--font)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-stretch:88%;font-weight:680;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:var(--t-xl)} h2{font-size:var(--t-lg)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.stage :focus-visible{outline-color:var(--a)}
+.page{max-width:var(--page);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+.soft{color:var(--ink-soft)} .sm{font-size:var(--t-sm)} .xs{font-size:var(--t-xs)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:46px;padding:0 var(--s5);border-radius:var(--r-control);border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 var(--t-md)/1 var(--font);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff} .btn:hover{background:var(--b-tint)} .btn.primary:hover{background:#2E3474}
+.btn:disabled{opacity:1;background:var(--line);border-color:var(--line);color:var(--ink-soft);cursor:not-allowed}
+.field{display:grid;gap:var(--s1)} .field input,.field select{min-height:46px;border:1.5px solid var(--control-line);border-radius:var(--r-control);background:var(--surface);color:var(--ink);font:inherit;padding:0 var(--s3);width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:var(--s4)}
+.brand{display:flex;align-items:center;gap:var(--s3);font-weight:680;font-stretch:88%;font-size:1.1875rem;text-decoration:none}
+/* The mark: two voices, overlapping in time */
+.mark{width:34px;height:22px;position:relative;flex:none}.mark::before,.mark::after{content:"";position:absolute;height:9px;border-radius:3px}
+.mark::before{left:0;top:0;width:22px;background:var(--a)}.mark::after{right:0;bottom:0;width:22px;background:var(--b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
