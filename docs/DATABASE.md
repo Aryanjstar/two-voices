@@ -1,6 +1,6 @@
 # Two Voices: database design
 
-**Version:** 1.2 · **Date:** 29 December 2026
+**Version:** 1.3 · **Date:** 29 December 2026
 **Engine:** PostgreSQL on Azure Flexible Server B2s, Central India. Drizzle owns all migrations.
 
 Expected size: about 50 conversations a month. One 60-minute call adds roughly 1,440 piece rows and under 2,000 transcript turns, so ordinary indexes are enough.
@@ -53,8 +53,8 @@ erDiagram
 | language | text | `hi`, `hinglish`, `en`. A label |
 | topic | text null | up to 300 characters |
 | key_words | text[] | up to 50, each up to 64 characters; passed as `phraseList` |
-| invite_code | text unique | stops working once seat B is taken |
-| invite_expires_at | timestamptz | created + 7 days |
+| invite_code | text unique | after seat B is taken, works only for the two participants and takes them back to the call |
+| invite_expires_at | timestamptz | created + 7 days. A call still `open` then becomes `expired`, whether or not seat B is taken |
 | room_name | text unique | random; never shown |
 | status | text | `open`, `live`, `ended`, `cancelled`, `expired` |
 | recording_status | text | `none`, `starting`, `recording`, `uploading`, `processing`, `ready`, `partial`, `failed`, `discarded` |

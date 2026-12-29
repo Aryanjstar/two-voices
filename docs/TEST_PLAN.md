@@ -1,6 +1,6 @@
 # Two Voices: test plan
 
-**Version:** 1.2 · **Date:** 29 December 2026
+**Version:** 1.3 · **Date:** 29 December 2026
 
 Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is done when its section passes. A failed or skipped test is written down, never hidden.
 
@@ -33,6 +33,11 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 1.9 | FR-1.4 | D | Expired, cancelled and invented invite codes | Clear message, no seat taken |
 | 1.10 | FR-1.4 | E | Host opens their own invite | Lobby, as host |
 | 1.11 | Rule 7 | D | A stranger calls every `/calls/:id` route | `404` every time |
+| 1.12 | FR-1.2 | U, D | Passwords of 11, 12, 128 and 129 characters; one missing each kind of character; a known leaked one; each sent straight to sign-up, reset and change | Only valid ones accepted, on all three routes |
+| 1.13 | FR-1.2 | D | 11 wrong sign-ins in a minute, spread over two app copies | The 11th gets `429` |
+| 1.14 | FR-1.4 | D, E | Partner accepts, closes the tab, opens the same invite again | Back in the same seat, no "full" message |
+| 1.15 | FR-1.4 | D | Accepted call never started, clock moved past 7 days | `expired`; neither person can join |
+| 1.16 | FR-1.5 | D, E | Host, partner and a stranger open `/home` | Both participants see the call; the stranger does not |
 
 ## 3. Slice 2: call
 
@@ -42,6 +47,8 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 2.2 | FR-2.1 | E | Silent microphone file | Join stays disabled |
 | 2.3 | FR-2.2 | E | Headphones yes, then no | Browser reports processing off, then echo cancellation on |
 | 2.4 | FR-2.3 | L | Mute, camera, change device, leave, end for both | Other side updates within 1 second |
+| 2.15 | FR-2.3 | E | Each of the four camera on/off pairs; then no camera at all | Everyone joins; voices work in all of them |
+| 2.16 | FR-2.3 | E | Partner's screen, then partner leaves and returns | "Leave" but no "End for both"; rejoins the live call |
 | 2.5 | FR-2.3 | E | Partner calls the end-for-both route | `HOST_ONLY` |
 | 2.6 | FR-2.4 | L | Network off for 30 seconds | Call resumes, no reload |
 | 2.7 | FR-2.4 | E | Reload; then open a second tab | Same seat; older tab says it was replaced |

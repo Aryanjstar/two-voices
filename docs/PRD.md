@@ -1,6 +1,6 @@
 # Two Voices: Product Requirements Document
 
-**Version:** 1.2 · **Date:** 29 December 2026
+**Version:** 1.3 · **Date:** 29 December 2026
 **Audience:** anyone building or reviewing a slice
 
 | Document | Job |
@@ -74,11 +74,13 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-1.1 Google sign-in.** Open to anyone with a Google account. AC: a new Google user reaches `/home`. If an email-and-password account already uses that address, it is **not** linked automatically; the person signs in with the password and links Google from their account menu. If Google is not configured, the button is hidden and email sign-in works alone.
 
-**FR-1.2 Email and password.** Verification and reset by email. AC: an unverified account cannot create or join a conversation. Sign-in and reset messages do not reveal whether an account exists.
+**FR-1.2 Email and password.** Verification and reset by email. A new password needs at least **12 characters** (maximum 128) with a small letter, a capital letter, a number and a symbol, and must not appear in a public list of leaked passwords. The rules show under the field and tick off as the person types. AC: the server applies the same rules on sign-up, reset and change, whatever the browser sent; too many sign-in attempts are slowed down; an unverified account cannot create or join a conversation. Sign-in and reset messages do not reveal whether an account exists.
 
 **FR-1.3 Create.** Title, type (speech sample or interview), language (Hindi, Hinglish, English), optional topic and up to 50 key words. AC: the invite link can be copied straight away.
 
-**FR-1.4 Invite.** The first signed-in person other than the host takes seat B. AC: a third person sees "This conversation is full". An unused invite expires after 7 days. If the wrong person took the seat, the host cancels and makes a new conversation.
+**FR-1.4 Invite.** The first signed-in person other than the host takes seat B. AC: a third person sees "This conversation is full". The invite works **more than once for the two people in the call**: opening it again takes them back to the lobby, the call or the result. Both can join whenever they like, but the call must **start within 7 days** of being created; after that it expires, even if the partner had accepted. If the wrong person took the seat, the host cancels and makes a new conversation.
+
+**FR-1.5 Dashboard.** `/home` lists every conversation the person hosted or joined, newest first, with title, partner, date, length and status. Opening one shows its recording, transcript and downloads. AC: host and partner both see the same conversation; nobody else does; an unstarted one offers "Copy link" to the host; each finished one shows the date its files will be deleted (FR-6.2).
 
 ### Slice 2: call
 
@@ -86,7 +88,7 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-2.2 Headphones.** The lobby asks for wired headphones. AC: "Yes" selects **Studio** capture (no echo, noise or volume processing). "No" selects **Standard** (echo cancellation on), and the report says so. A likely Bluetooth microphone gets a warning, since it often lowers audio quality.
 
-**FR-2.3 Call controls.** Mute, camera on or off, change device, leave, and end for both (host). Voice-only works from the start. AC: the other person sees a mute or camera change within one second on a good connection.
+**FR-2.3 Call controls.** Host and partner have the same mute, camera and device controls, each for themselves only; neither can unmute the other or turn on their camera. Either can **leave**, and rejoin while the call is live. Only the host has **End for both**. Camera on or off is chosen in the lobby and can change at any time; one person can use video while the other uses voice only. A missing or blocked camera never blocks joining. AC: the other person sees a mute or camera change within one second on a good connection.
 
 **FR-2.4 Reconnect.** AC: after a 30-second network loss, the call resumes without a page reload. A reload returns the person to the same seat.
 
@@ -178,7 +180,7 @@ Speech-data sellers commonly list 48 kHz / 24-bit WAV, one track per speaker, wi
 | Host opens their own invite link | Goes to the lobby as host |
 | Same person joins from two tabs | The newer tab takes over; the older one says so |
 | Both leave without ending | The call ends after 2 minutes |
-| One person never returns | The other can end; what was recorded is processed |
+| One person never returns | The other keeps waiting or leaves. Two minutes after the last person leaves, the call ends and what was recorded is processed |
 | Consent withdrawn during the call | Recording stops at once, everything captured is queued for deletion, and the call may continue unrecorded |
 | Device storage is full | Capture falls back to the server backup, with a notice |
 | Offline for more than 5 minutes | Device capture stops by itself; the rest comes from the server copy |

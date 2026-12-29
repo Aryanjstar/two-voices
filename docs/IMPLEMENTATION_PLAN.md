@@ -58,16 +58,22 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 #### [ ] Task 2. Sign-in
 - **Create:** `server/auth.ts`, `/api/auth/[...all]`, `/sign-in`, account menu, `/privacy`.
 - **Provides:** `requireUser(req): Promise<User>`, `requireVerifiedUser(req): Promise<User>`.
-- Better Auth settings that matter: database sessions; `account.accountLinking.disableImplicitLinking: true`; `emailAndPassword.requireEmailVerification: true`; end other sessions after a password reset; Google scopes `openid email profile` only. Adding a scope or a logo would trigger Google's review.
+- Better Auth settings that matter: database sessions; `account.accountLinking.disableImplicitLinking: true`; `emailAndPassword.requireEmailVerification: true`; `minPasswordLength: 12`, `maxPasswordLength: 128`; `revokeSessionsOnPasswordReset: true`; Google scopes `openid email profile` only. Adding a scope or a logo would trigger Google's review.
+- **Provides:** `passwordProblems(password: string): PasswordProblem[]` in `server/password.ts`, shared by the form and the server. `PasswordProblem` is `too_short | too_long | no_lower | no_upper | no_number | no_symbol`. Better Auth checks length only, so run this in a `hooks.before` for `/sign-up/email`, `/reset-password` and `/change-password`, returning `WEAK_PASSWORD`.
+- Add Better Auth's `haveIBeenPwned()` plugin. It is free and sends only the first 5 characters of a hash, never the password. If that service is down, show "We couldn't check this password. Try again." Use a stub in tests. Keep Better Auth's built-in `scrypt` hashing.
+- Rate limits: `rateLimit.storage: "database"`, because two app copies don't share memory; sign-in 10 per minute per address. Set the client address header for Container Apps, or every visitor looks like one address.
+- **Build from** `design/sign-in.html`.
 - Do not store Google access tokens. Google's redirect addresses are already registered for localhost and the live site.
 - **ASK** for the Resend key and which verified sending domain to use. Until then print the email link to the local terminal, in development only.
-- **Tests:** 1.1 to 1.6, 6.10.
+- **Tests:** 1.1 to 1.6, 1.12, 1.13, 6.10.
 
 #### [ ] Task 3. Create, invite, home
 - **Create:** `server/calls/service.ts`, the slice 1 routes in [API.md](./API.md), `/home`, `/new`, `/j/[code]`, a lobby placeholder.
 - **Provides:** `createCall(userId, input)`, `acceptInvite(userId, code)`, `getCallFor(userId, callId): Promise<CallView | null>`. **Every later route reads a call through `getCallFor`.**
+- **Build from** `design/home.html`, `design/new.html` and `design/invite.html`.
+- `acceptInvite` returns the same call when a participant opens the link again. A call still `open` after 7 days becomes `expired`: check it on read now, and let the task 6 ticker update the row.
 - `acceptInvite` locks the call row, then inserts the seat. The unique rules decide a race, not an earlier read.
-- **Tests:** 1.7 to 1.11.
+- **Tests:** 1.7 to 1.11, 1.14 to 1.16.
 
 #### [ ] Task 4. Put it online
 - **Create:** `infra/app.bicep`, `infra/deploy-app.sh`: container registry, Container Apps environment, web app (0.5 vCPU, 1 GB, minimum 2 copies), PostgreSQL B2s, `capture` storage account, queue, Application Insights, managed identities. Region Central India, group `rg-ch-talk`.
@@ -90,10 +96,10 @@ Read all settings through one Zod-checked file, `web/src/server/env.ts`. The app
 - **Tests:** 2.5, 2.8, 2.10, 2.11.
 
 #### [ ] Task 7. Lobby and call screens
-- **Build** `/c/[id]/lobby` and `/c/[id]/call` from `design/lobby.html` and `design/call.html`. Consent stays hidden until task 8.
+- **Build** `/c/[id]/lobby` and `/c/[id]/call` from `design/lobby.html` and `design/call.html`. Consent stays hidden until task 8. The host sees "Leave" and "End for both"; the partner sees only "Leave". No camera is never an error.
 - Open the microphone **once** and publish that same track, with DTX off and the high-quality mono speech setting. Studio: `echoCancellation`, `noiseSuppression` and `autoGainControl` all `false`. Standard: only echo cancellation on. Read back `track.getSettings()` and store what the browser really applied.
 - Handle LiveKit's duplicate-identity disconnect: "You opened this call in another tab."
-- **Tests:** 2.1 to 2.4, 2.6, 2.7, 2.9, 2.12.
+- **Tests:** 2.1 to 2.4, 2.6, 2.7, 2.9, 2.12, 2.15, 2.16.
 
 ### Slice 3: consent and capture
 

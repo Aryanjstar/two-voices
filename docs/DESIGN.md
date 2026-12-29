@@ -1,6 +1,6 @@
 # Two Voices: visual design
 
-The four pages in [`/design`](../design) are the reference. Open them in a browser. Copy `design/tokens.css` into the app unchanged and build every screen from it.
+The eight pages in [`/design`](../design) are the reference: landing, sign-in, home, new, invite, lobby, call and result. Open them in a browser, or see the pictures in [`/design/screens`](../design/screens). Copy `design/tokens.css` into the app unchanged and build every screen from it.
 
 ## The idea
 
@@ -25,13 +25,13 @@ One family in two scripts: **Anek Latin** and **Anek Devanagari** (open licence)
 | Animate only the landing lanes on load, and changes the person caused | Fade sections in on scroll |
 | Honour reduced motion | Put arrows, emoji or "·" between items |
 
-## Screens without a mock-up
+## Notes on the other screens
 
 | Screen | Layout |
 |---|---|
 | `/home` | Heading, "New conversation" button, then one full-width row per conversation: title, partner, date, a small two-lane strip, status word. The whole row is the link |
 | `/new` | One column, at most 560px. Title, language, type; "Add topic and key words" opens the rest. After saving, show the invite link with "Copy link" |
-| `/sign-in` | One column, at most 400px. Google first, then email. Errors sit under their field |
+| `/sign-in` | One column, at most 400px. Google first, then email. Password rules sit under the field and tick off while typing. Errors sit under their field |
 | `/j/[code]` | "Kabir invited you to talk", title, language, one button |
 | `/s/[token]` | The result page without share, delete or account links |
 | `/privacy` | Plain text, at most 68 characters per line |

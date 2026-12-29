@@ -1,6 +1,6 @@
 # Two Voices: API design
 
-**Version:** 1.2 · **Date:** 29 December 2026
+**Version:** 1.3 · **Date:** 29 December 2026
 
 A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON and map directly to the `snake_case` columns in [DATABASE.md](./DATABASE.md).
 
@@ -22,7 +22,7 @@ A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON
 
 | Code | HTTP | Example reasons |
 |---|---|---|
-| `VALIDATION` | 400 | `INVALID_FIELD` |
+| `VALIDATION` | 400 | `INVALID_FIELD`, `WEAK_PASSWORD`, `PASSWORD_COMPROMISED` |
 | `UNAUTHENTICATED` | 401 | |
 | `FORBIDDEN` | 403 | `HOST_ONLY`, `EMAIL_NOT_VERIFIED` |
 | `NOT_FOUND` | 404 | |
@@ -36,12 +36,12 @@ A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON
 | Method and path | Who | Does | Slice |
 |---|---|---|---|
 | `* /auth/*` | Anyone | Better Auth: Google, email, verify, reset, sign out, link Google | 1 |
-| `GET /calls?cursor=` | User | My conversations, 20 per page, newest first | 1 |
+| `GET /calls?cursor=` | User | Conversations I hosted or joined, 20 per page, newest first | 1 |
 | `POST /calls` | User | Create | 1 |
 | `GET /calls/:id` | Participant | Everything the lobby and result page need | 1 |
 | `POST /calls/:id/cancel` | Host | Cancel before it starts | 1 |
-| `GET /invites/:code` | User | Title, host name, language, whether the seat is free | 1 |
-| `POST /invites/:code/accept` | User | Take seat B | 1 |
+| `GET /invites/:code` | Anyone with the link | Title, host's first name, language, expiry, whether the seat is free. Nothing else. Rate limited | 1 |
+| `POST /invites/:code/accept` | User | Take seat B. Calling again as host or partner returns the same call, not an error | 1 |
 | `POST /calls/:id/token` | Participant | 5-minute room token and server address | 2 |
 | `POST /calls/:id/end` | Host | End for both | 2 |
 | `POST /webhooks/livekit` | LiveKit, signed | Joins, leaves, recording results | 2 |
