@@ -368,7 +368,10 @@ export function ResultClient({ call }: { call: CallView }) {
                   })
                     .then((response) => response.json())
                     .then((body: { share?: { url: string } }) => {
-                      if (body.share?.url) setShareUrl(body.share.url);
+                      if (body.share?.url) {
+                        setShareUrl(body.share.url);
+                        setShareOpen(false);
+                      }
                     })
                 }
               >

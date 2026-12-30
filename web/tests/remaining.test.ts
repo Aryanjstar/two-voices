@@ -1,3 +1,4 @@
+import { sharedFileAllowed } from "@/server/calls/share";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import { POST as createShareRoute } from "@/app/api/calls/[id]/shares/route";
@@ -326,6 +327,27 @@ describe("jobs, share, purge and account", () => {
       { params: Promise.resolve({ token, id: trackId }) },
     );
     expect(download.status).toBe(404);
+  });
+
+  test("5.9 a share link gives out only what the host chose", () => {
+    const all = {
+      includeVideo: true,
+      includeAudio: true,
+      includeTranscript: true,
+      allowDownload: true,
+    };
+    const kinds = ["stereo", "video", "track", "transcript_txt", "pack", "dual_audio"];
+    const given = (share: typeof all) =>
+      kinds.filter((kind) => sharedFileAllowed(share, kind));
+    expect(given(all)).toEqual(["stereo", "video", "track", "transcript_txt", "pack"]);
+    expect(given({ ...all, allowDownload: false })).toEqual(["stereo", "video"]);
+    expect(given({ ...all, includeVideo: false })).toEqual([
+      "stereo",
+      "track",
+      "transcript_txt",
+    ]);
+    expect(given({ ...all, includeTranscript: false })).toEqual(["stereo", "video", "track"]);
+    expect(given({ ...all, includeAudio: false })).toEqual(["video", "transcript_txt"]);
   });
 
   test("6.2 purge clears title and names and keeps consent", async () => {

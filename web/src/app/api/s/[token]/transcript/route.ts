@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { resolveShare } from "@/server/calls/share";
 import { db } from "@/server/db";
 import { callParticipants, transcriptTurns, transcripts } from "@/server/db/schema";
@@ -33,6 +33,7 @@ export async function GET(
       callParticipants,
       eq(callParticipants.id, transcriptTurns.participantId),
     )
-    .where(eq(transcriptTurns.transcriptId, transcript.id));
+    .where(eq(transcriptTurns.transcriptId, transcript.id))
+    .orderBy(asc(transcriptTurns.idx));
   return Response.json({ turns });
 }

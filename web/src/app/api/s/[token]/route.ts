@@ -1,4 +1,4 @@
-import { resolveShare } from "@/server/calls/share";
+import { resolveShare, sharedFileAllowed } from "@/server/calls/share";
 import { db } from "@/server/db";
 import {
   callParticipants,
@@ -6,7 +6,8 @@ import {
   transcriptTurns,
   transcripts,
 } from "@/server/db/schema";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
+import { downloadName } from "@/server/recording/pack";
 import { blobReadUrl } from "@/server/storage/blob";
 
 export async function GET(
@@ -21,25 +22,32 @@ export async function GET(
       { status: 404 },
     );
   }
-  const files = row.share.includeAudio || row.share.includeVideo
-    ? await db
-        .select()
-        .from(mediaFiles)
-        .where(and(eq(mediaFiles.callId, row.call.id), eq(mediaFiles.isCurrent, true)))
-    : [];
-  const visible = files.filter((file) => {
-    if (file.kind === "video") return row.share.includeVideo;
-    return row.share.includeAudio;
-  });
+  const { includeTranscript, allowDownload } = row.share;
+  const people = await db
+    .select({ seat: callParticipants.seat, name: callParticipants.displayName })
+    .from(callParticipants)
+    .where(eq(callParticipants.callId, row.call.id));
+  const names = {
+    title: row.call.title,
+    seat: "a",
+    hostName: people.find((person) => person.seat === "a")?.name ?? "Host",
+    partnerName: people.find((person) => person.seat === "b")?.name ?? null,
+  };
+  const files = await db
+    .select()
+    .from(mediaFiles)
+    .where(and(eq(mediaFiles.callId, row.call.id), eq(mediaFiles.isCurrent, true)));
+  const visible = files.filter((file) => sharedFileAllowed(row.share, file.kind));
   const withUrls = await Promise.all(
     visible.map(async (file) => ({
       id: file.id,
       kind: file.kind,
-      url: await blobReadUrl(file.blobPath, 120),
+      name: downloadName(names, file),
+      url: await blobReadUrl(file.blobPath, 120, downloadName(names, file)),
     })),
   );
   let turns: unknown[] = [];
-  if (row.share.includeTranscript) {
+  if (includeTranscript) {
     const [transcript] = await db
       .select()
       .from(transcripts)
@@ -58,13 +66,14 @@ export async function GET(
           callParticipants,
           eq(callParticipants.id, transcriptTurns.participantId),
         )
-        .where(eq(transcriptTurns.transcriptId, transcript.id));
+        .where(eq(transcriptTurns.transcriptId, transcript.id))
+        .orderBy(asc(transcriptTurns.idx));
     }
   }
   return Response.json({
     title: row.call.title,
     language: row.call.language,
-    allowDownload: row.share.allowDownload,
+    allowDownload,
     files: withUrls,
     turns,
   });

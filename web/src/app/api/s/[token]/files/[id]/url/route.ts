@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { resolveShare } from "@/server/calls/share";
+import { resolveShare, sharedFileAllowed } from "@/server/calls/share";
 import { db } from "@/server/db";
 import { mediaFiles } from "@/server/db/schema";
 import { blobReadUrl } from "@/server/storage/blob";
@@ -25,18 +25,7 @@ export async function POST(
   if (!file || file.callId !== row.call.id) {
     return Response.json({ error: { message: "Not found." } }, { status: 404 });
   }
-  if (file.kind === "video" && !row.share.includeVideo) {
-    return Response.json({ error: { message: "Not found." } }, { status: 404 });
-  }
-  if (file.kind !== "video" && !row.share.includeAudio && file.kind !== "transcript_txt" && file.kind !== "transcript_srt" && file.kind !== "transcript_json") {
-    return Response.json({ error: { message: "Not found." } }, { status: 404 });
-  }
-  if (
-    (file.kind === "transcript_txt" ||
-      file.kind === "transcript_srt" ||
-      file.kind === "transcript_json") &&
-    !row.share.includeTranscript
-  ) {
+  if (!sharedFileAllowed(row.share, file.kind)) {
     return Response.json({ error: { message: "Not found." } }, { status: 404 });
   }
   const url = await blobReadUrl(file.blobPath, purpose === "download" ? 60 : 10);

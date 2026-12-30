@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { SharedClient } from "./SharedClient";
+import "../../c/[id]/result.css";
 
 async function SharedContent({
   params,
@@ -16,8 +19,18 @@ export default function SharedPage({
   params: Promise<{ token: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="page main">Loading.</p>}>
-      <SharedContent params={params} />
-    </Suspense>
+    <>
+      <SiteHeader
+        nav={
+          <Link className="link" href="/">
+            About Two Voices
+          </Link>
+        }
+      />
+      <Suspense fallback={<p className="page main">Loading.</p>}>
+        <SharedContent params={params} />
+      </Suspense>
+      <SiteFooter />
+    </>
   );
 }

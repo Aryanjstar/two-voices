@@ -88,6 +88,28 @@ export async function resolveShare(token: string) {
   return row;
 }
 
+/** The one rule for which files a share link gives out. */
+export function sharedFileAllowed(
+  share: {
+    includeVideo: boolean;
+    includeAudio: boolean;
+    includeTranscript: boolean;
+    allowDownload: boolean;
+  },
+  kind: string,
+): boolean {
+  if (kind === "video") return share.includeVideo;
+  if (kind === "stereo") return share.includeAudio;
+  // The rest cannot be played on the page, so they need the download choice.
+  if (!share.allowDownload) return false;
+  if (kind === "track") return share.includeAudio;
+  if (kind.startsWith("transcript")) return share.includeTranscript;
+  if (kind === "pack") {
+    return share.includeAudio && share.includeVideo && share.includeTranscript;
+  }
+  return false;
+}
+
 export async function revokeShare(userId: string, shareId: string): Promise<void> {
   const [share] = await db
     .select()

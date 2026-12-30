@@ -3,6 +3,9 @@
 .turns{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
 .turns li{width:82%}
 .turns .b{margin-left:18%}
+.full{display:block;width:100%}
+.turns .line{padding:var(--s3) var(--s4);border-radius:var(--r-lane);background:var(--a-tint)}
+.turns .b .line{background:var(--b-tint)}
 .turns button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;padding:var(--s3) var(--s4);border-radius:var(--r-lane);background:var(--a-tint);display:block}
 .turns .b button{background:var(--b-tint)}
 .turns time{display:block;font-size:var(--t-xs);color:var(--ink-soft)}
