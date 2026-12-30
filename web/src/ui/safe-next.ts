@@ -10,3 +10,8 @@ export function signInPath(nextPath: string): string {
     ? "/sign-in"
     : `/sign-in?next=${encodeURIComponent(nextPath)}`;
 }
+
+/** The invite code, when the person is on the way to an invite. */
+export function inviteCodeFromNext(nextPath: string): string | null {
+  return nextPath.match(/^\/j\/([^/?#]+)/)?.[1] ?? null;
+}

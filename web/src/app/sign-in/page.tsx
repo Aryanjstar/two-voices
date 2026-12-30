@@ -4,14 +4,9 @@ import { googleSignInEnabled } from "@/server/auth";
 import { getInvite } from "@/server/calls/service";
 import { redirectIfSignedIn } from "@/server/signed-in";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
-import { SignInSeats } from "@/ui/Seats";
-import { safeNextPath } from "@/ui/safe-next";
+import { InvitedSeats, SignUpSeats } from "@/ui/Seats";
+import { inviteCodeFromNext, safeNextPath } from "@/ui/safe-next";
 import { SignInForm } from "./SignInForm";
-
-function inviteCodeFromNext(nextPath: string): string | null {
-  const match = nextPath.match(/^\/j\/([^/?#]+)/);
-  return match?.[1] ?? null;
-}
 
 async function SignInContent({
   searchParams,
@@ -65,7 +60,11 @@ async function SignInContent({
               </Link>
             </div>
           </div>
-          <SignInSeats />
+          {invite ? (
+            <InvitedSeats hostName={invite.hostFirstName} />
+          ) : (
+            <SignUpSeats />
+          )}
         </div>
       </main>
       <SiteFooter />

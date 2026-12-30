@@ -14,6 +14,7 @@ import {
 import { getEnv } from "@/server/env";
 import { HostFigure } from "@/ui/Seats";
 import { LinkProblem } from "@/ui/LinkProblem";
+import { signInPath } from "@/ui/safe-next";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { InAppNotice } from "./InAppNotice";
 import { JoinButton } from "./JoinButton";
@@ -37,6 +38,7 @@ async function InviteOpenContent({
   const { welcome } = await searchParams;
   const headerList = await headers();
   const inviteUrl = `${getEnv().APP_URL}/j/${code}`;
+  const signInNext = `/j/${code}?welcome=1`;
   const session = await auth.api.getSession({ headers: headerList });
 
   if (isInAppBrowser(headerList.get("user-agent"))) {
@@ -80,7 +82,12 @@ async function InviteOpenContent({
       <LinkProblem
         name={session?.user.name}
         title="This conversation has ended"
-        lead="If you took part, you can find it under your conversations."
+        lead={
+          session?.user
+            ? "If you took part, you can find it under your conversations."
+            : "If you took part, sign in with the same account to open it."
+        }
+        signInNext={signInNext}
       />
     );
   }
@@ -110,13 +117,12 @@ async function InviteOpenContent({
   } else if (!invite.seatFree) {
     return (
       <LinkProblem
-        title="This conversation is full"
-        lead="Two people have already joined. If you were meant to be one of them, check that you signed in with the right account."
+        title="Two people have already joined"
+        lead="If you are one of them, sign in with the same account to go back in."
+        signInNext={signInNext}
       />
     );
   }
-
-  const signInHref = `/sign-in?next=${encodeURIComponent(`/j/${code}?welcome=1`)}`;
 
   return (
     <>
@@ -143,7 +149,7 @@ async function InviteOpenContent({
               {session?.user ? (
                 <JoinButton code={code} />
               ) : (
-                <Link className="btn primary" href={signInHref}>
+                <Link className="btn primary" href={signInPath(signInNext)}>
                   Sign in to join
                 </Link>
               )}

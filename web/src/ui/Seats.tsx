@@ -24,16 +24,16 @@ export function PartnerFigure() {
   return <NeutralFigure fill="#0B7A83" />;
 }
 
-export function SignInSeats() {
+export function InvitedSeats({ hostName }: { hostName: string }) {
   return (
     <div
       className="people seats"
       role="img"
-      aria-label="Asha is waiting. The second seat is yours"
+      aria-label={`${hostName} invited you. The second seat is yours`}
     >
       <div className="seat a">
         <HostFigure />
-        <span className="tag">Asha</span>
+        <span className="tag">{hostName}</span>
       </div>
       <div className="seat b empty">
         <span>Your seat</span>

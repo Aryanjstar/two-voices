@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { googleSignInEnabled } from "@/server/auth";
+import { getInvite } from "@/server/calls/service";
 import { redirectIfSignedIn } from "@/server/signed-in";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
-import { SignUpSeats } from "@/ui/Seats";
-import { safeNextPath } from "@/ui/safe-next";
+import { InvitedSeats, SignUpSeats } from "@/ui/Seats";
+import { inviteCodeFromNext, safeNextPath } from "@/ui/safe-next";
 import { SignUpForm } from "./SignUpForm";
 
 async function SignUpContent({
@@ -15,6 +16,8 @@ async function SignUpContent({
   const params = await searchParams;
   const nextPath = safeNextPath(params.next);
   await redirectIfSignedIn(nextPath);
+  const inviteCode = inviteCodeFromNext(nextPath);
+  const invite = inviteCode ? await getInvite(inviteCode) : null;
   const signInHref =
     nextPath === "/home"
       ? "/sign-in"
@@ -32,7 +35,14 @@ async function SignUpContent({
       <main>
         <div className="page split">
           <div className="job stack lg">
-            <h1>Create your account</h1>
+            <div className="stack">
+              <h1>Create your account</h1>
+              {invite ? (
+                <p className="soft">
+                  {`${invite.hostFirstName} invited you to talk. You'll go back to the invite afterwards.`}
+                </p>
+              ) : null}
+            </div>
             <SignUpForm
               googleEnabled={googleSignInEnabled()}
               nextPath={nextPath}
@@ -42,7 +52,11 @@ async function SignUpContent({
               <Link href="/privacy">privacy notice</Link>.
             </p>
           </div>
-          <SignUpSeats />
+          {invite ? (
+            <InvitedSeats hostName={invite.hostFirstName} />
+          ) : (
+            <SignUpSeats />
+          )}
         </div>
       </main>
       <SiteFooter />

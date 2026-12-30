@@ -49,6 +49,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 
 | # | Covers | Kind | Test | Expected |
 |---|---|---|---|---|
+| 1.24 | FR-1.4 | D | Someone already in the call opens the link signed out, or on another device | Can sign in and goes back to the lobby |
 | 1.23 | FR-1.2, FR-1.4 | D | Google sign-in from an invite succeeds; then fails because the email has a password | Returns to the invite and can join; the failure page still remembers the invite |
 | 2.1 | FR-2.1 | E | Mic blocked, then allowed | Join disabled with steps, then enabled |
 | 2.2 | FR-2.1 | E | Silent microphone file | Page says it has not heard you; Join still works, so a quiet voice is never locked out |

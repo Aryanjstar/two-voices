@@ -80,7 +80,7 @@ test("2.15 a camera that cannot be used never blocks joining", async ({ page }) 
   await expect(page.getByRole("button", { name: "Join the call" })).toBeEnabled();
 });
 
-test("1.22 a signed-out partner signs up from the link, sees who invited them, then joins", async ({
+test("1.22 1.24 a signed-out partner signs up from the link, sees who invited them, then joins", async ({
   page,
   browser,
 }) => {
@@ -100,14 +100,19 @@ test("1.22 a signed-out partner signs up from the link, sees who invited them, t
   };
   const context = await browser.newContext();
   const partner = await context.newPage();
+  const partnerEmail = emailFor("link-partner");
   await partner.goto(body.call.inviteUrl);
   await expect(partner.getByRole("heading", { name: "Asha invited you to talk" })).toBeVisible();
   await partner.getByRole("link", { name: "Sign in to join" }).click();
+  const seats = partner.getByRole("img", { name: "Asha invited you. The second seat is yours" });
+  await expect(seats).toBeVisible();
   await partner.getByRole("main").getByRole("link", { name: "Create account" }).click();
   await partner.waitForURL(/sign-up/);
+  await expect(partner.getByText("Asha invited you to talk.")).toBeVisible();
+  await expect(seats).toBeVisible();
   await partner.reload();
   await partner.getByLabel("Name").fill("Kabir Shah");
-  await partner.getByLabel("Email").fill(emailFor("link-partner"));
+  await partner.getByLabel("Email").fill(partnerEmail);
   await partner.getByLabel("Password").fill("Valid-Pass1!");
   await partner.getByRole("button", { name: "Create account" }).click();
   await expect(partner.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -119,5 +124,17 @@ test("1.22 a signed-out partner signs up from the link, sees who invited them, t
   await partner.getByRole("button", { name: "Join this conversation" }).click();
   await expect(partner).toHaveURL(/\/lobby/);
   await expect(partner.getByText("Do you agree to be recorded?")).toBeVisible();
+
+  // Signed out, or on another device: the same link still brings them back.
+  await context.clearCookies();
+  await partner.goto(body.call.inviteUrl);
+  await expect(partner.getByRole("heading", { name: "Two people have already joined" })).toBeVisible();
+  await partner.getByRole("link", { name: "Sign in to go back" }).click();
+  await partner.waitForURL(/sign-in/);
+  await partner.reload();
+  await partner.getByLabel("Email").fill(partnerEmail);
+  await partner.getByLabel("Password").fill("Valid-Pass1!");
+  await partner.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(partner).toHaveURL(/\/lobby/);
   await context.close();
 });
