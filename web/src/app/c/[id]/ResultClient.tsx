@@ -100,7 +100,7 @@ export function ResultClient({ call }: { call: CallView }) {
     }
     void load();
     const timer = window.setInterval(() => {
-      if (status !== "ready" && status !== "partial" && status !== "failed") {
+      if (!["ready", "partial", "failed", "none"].includes(status)) {
         void load();
       }
     }, 3000);
@@ -114,6 +114,7 @@ export function ResultClient({ call }: { call: CallView }) {
     if (status === "ready") return "Your conversation is ready";
     if (status === "partial") return "Audio is ready. The transcript did not finish.";
     if (status === "failed") return "The recording could not be prepared";
+    if (status === "none") return "Nothing was recorded";
     if (status === "uploading") return "Saving your voice";
     return "Preparing your files";
   }, [status]);
@@ -154,7 +155,12 @@ export function ResultClient({ call }: { call: CallView }) {
           </button>
         </div>
         {shareUrl ? <p className="soft">{shareUrl}</p> : null}
-        {status !== "ready" && status !== "partial" && status !== "failed" ? (
+        {status === "none" ? (
+          <p className="soft">
+            Nobody pressed Start recording, so there are no files. Make a new
+            conversation to try again.
+          </p>
+        ) : status !== "ready" && status !== "partial" && status !== "failed" ? (
           <p className="soft">You can close this tab. The files will appear here.</p>
         ) : null}
       </div>

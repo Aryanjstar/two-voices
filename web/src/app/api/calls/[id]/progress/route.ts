@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { agreedToRecord } from "@/server/calls/consent";
 import { getCallFor } from "@/server/calls/service";
 import { apiError } from "@/server/api-error";
 import { db } from "@/server/db";
@@ -16,6 +17,8 @@ export async function GET(
     const { id } = await context.params;
     const call = await getCallFor(user.id, id);
     if (!call) return apiError("NOT_FOUND");
+    const agreed =
+      call.recordingStatus === "none" ? await agreedToRecord(id) : null;
     const [takes, jobs, quality] = await Promise.all([
       takeProgress(id),
       jobProgress(id),
@@ -27,6 +30,10 @@ export async function GET(
     return Response.json({
       status: call.status,
       recordingStatus: call.recordingStatus,
+      agreed: agreed && {
+        me: agreed.includes(call.participantId),
+        other: agreed.some((person) => person !== call.participantId),
+      },
       purgeAfter: call.purgeAfter,
       takes,
       jobs: jobs.map((job) => ({ step: job.step, status: job.status })),

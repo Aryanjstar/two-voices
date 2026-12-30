@@ -58,7 +58,6 @@ test("1.14 partner accepts, closes the tab, and opens the same invite again", as
 
   await signUp(partnerPage, "Kabir Shah", emailFor("partner-again"));
   await partnerPage.goto(url);
-  await partnerPage.getByRole("button", { name: /join/i }).click();
   await expect(partnerPage).toHaveURL(/\/c\/.+\/lobby/);
   await partnerPage.close();
 
@@ -86,7 +85,6 @@ test("1.16 host, partner and a stranger open /home", async ({ browser }) => {
 
   await signUp(partnerPage, "Kabir Shah", emailFor("home-partner"));
   await partnerPage.goto(url);
-  await partnerPage.getByRole("button", { name: /join/i }).click();
   await expect(partnerPage).toHaveURL(/\/c\/.+\/lobby/);
 
   await signUp(strangerPage, "Dev Patel", emailFor("home-stranger"));

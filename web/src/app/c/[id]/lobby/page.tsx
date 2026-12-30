@@ -55,10 +55,7 @@ async function LobbyContent({
             <h1>{call.title}</h1>
             <p className="soft">
               {languageLabel(call.language)}
-              {otherName ? `, with ${otherName}` : ""}.{" "}
-              {otherName
-                ? `${otherName} is invited.`
-                : "Nobody has joined yet."}
+              {otherName ? `, with ${otherName}` : ""}
             </p>
           </div>
           <LobbyClient call={call} english={english} hindi={hindi} />

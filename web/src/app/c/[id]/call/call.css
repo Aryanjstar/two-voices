@@ -1,1 +1,6 @@
 .v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.rechint{text-align:center;color:var(--stage-ink);font-size:var(--t-sm)}
+.ctl .rec{background:#fff;color:#A51933}.ctl .rec:hover{background:var(--record-tint)}
+.ctl .rec:disabled{background:var(--stage-raised);color:var(--stage-soft);cursor:not-allowed}
+.stage{grid-template-rows:auto 1fr;grid-auto-rows:auto}
+@media(max-width:480px){.ctl{flex-wrap:wrap}.ctl .rec{flex:1 0 100%;min-height:52px}}

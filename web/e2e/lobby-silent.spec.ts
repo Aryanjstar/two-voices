@@ -26,5 +26,5 @@ test("2.2 a silent microphone is pointed out but does not lock anyone out", asyn
   await page.getByRole("checkbox", { name: /18 or older/ }).check();
   await expect(page.getByText("Waiting for your voice")).toBeVisible();
   await expect(page.getByText(/haven't heard you yet/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Join without recording" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Join the call" })).toBeEnabled();
 });

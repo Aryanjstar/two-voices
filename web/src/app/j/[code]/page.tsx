@@ -3,7 +3,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
+import { CallFailure } from "@/server/calls/errors";
 import {
+  acceptInvite,
   getCallForInvite,
   getInvite,
   isInAppBrowser,
@@ -26,10 +28,13 @@ function formatDay(iso: string): string {
 
 async function InviteOpenContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ welcome?: string }>;
 }) {
   const { code } = await params;
+  const { welcome } = await searchParams;
   const headerList = await headers();
   const inviteUrl = `${getEnv().APP_URL}/j/${code}`;
   const session = await auth.api.getSession({ headers: headerList });
@@ -87,6 +92,17 @@ async function InviteOpenContent({
         />
       );
     }
+    // Already signed in when they opened the link: take the seat and go straight
+    // to the lobby. After a fresh sign-in they see who invited them first.
+    if (!welcome) {
+      let callId: string | null = null;
+      try {
+        callId = (await acceptInvite(session.user.id, code)).call.id;
+      } catch (error) {
+        if (!(error instanceof CallFailure)) throw error;
+      }
+      if (callId) redirect(`/c/${callId}/lobby`);
+    }
   } else if (!invite.seatFree) {
     return (
       <LinkProblem
@@ -96,7 +112,7 @@ async function InviteOpenContent({
     );
   }
 
-  const signInHref = `/sign-in?next=${encodeURIComponent(`/j/${code}`)}`;
+  const signInHref = `/sign-in?next=${encodeURIComponent(`/j/${code}?welcome=1`)}`;
 
   return (
     <>
@@ -176,12 +192,14 @@ async function InviteOpenContent({
 
 export default function InviteOpenPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ welcome?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="page main">Loading.</p>}>
-      <InviteOpenContent params={params} />
+      <InviteOpenContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

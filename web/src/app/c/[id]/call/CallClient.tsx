@@ -56,7 +56,11 @@ export function CallClient({ call }: { call: CallView }) {
   const [saving, setSaving] = useState(false);
   const started = useRef(0);
 
-  const otherName = call.seat === "a" ? call.partnerName : call.hostName;
+  const [agreed, setAgreed] = useState<{ me: boolean; other: boolean } | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [otherName, setOtherName] = useState(
+    call.seat === "a" ? call.partnerName : call.hostName,
+  );
   const host = call.seat === "a";
 
   const finishCapture = useCallback(async () => {
@@ -87,9 +91,11 @@ export function CallClient({ call }: { call: CallView }) {
       const body = (await response.json()) as {
         status: string;
         recordingStatus: string;
+        agreed: { me: boolean; other: boolean } | null;
       };
       if (cancelled) return;
       setRecordingStatus(body.recordingStatus);
+      setAgreed(body.agreed);
       if (body.status === "ended") {
         await finishCapture();
         router.push(`/c/${call.id}`);
@@ -108,7 +114,7 @@ export function CallClient({ call }: { call: CallView }) {
     const room =
       roomRef.current ??
       new Room({
-        audioCaptureDefaults: audioConstraints("studio"),
+        audioCaptureDefaults: audioConstraints("standard"),
         publishDefaults: {
           dtx: false,
           audioPreset: AudioPresets.speech,
@@ -121,6 +127,12 @@ export function CallClient({ call }: { call: CallView }) {
       if (cam?.track && localVideo.current) {
         cam.track.attach(localVideo.current);
       }
+    }
+
+    function showPeople() {
+      const [other] = room.remoteParticipants.values();
+      setPartnerHere(Boolean(other));
+      if (other?.name) setOtherName(other.name);
     }
 
     function attachRemote(track: RemoteTrack) {
@@ -140,10 +152,8 @@ export function CallClient({ call }: { call: CallView }) {
         track.detach();
       })
       .on(RoomEvent.LocalTrackPublished, () => attachLocal())
-      .on(RoomEvent.ParticipantConnected, () => setPartnerHere(true))
-      .on(RoomEvent.ParticipantDisconnected, () => {
-        setPartnerHere(room.remoteParticipants.size > 0);
-      })
+      .on(RoomEvent.ParticipantConnected, showPeople)
+      .on(RoomEvent.ParticipantDisconnected, showPeople)
       .on(RoomEvent.LocalAudioSilenceDetected, () => setSilent(true))
       .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
         if (speakers.some((person) => person.isLocal)) setSilent(false);
@@ -170,7 +180,7 @@ export function CallClient({ call }: { call: CallView }) {
       const choices: StoredJoin = raw
         ? (JSON.parse(raw) as StoredJoin)
         : {
-            captureMode: "studio",
+            captureMode: "standard",
             cameraOn: true,
             recordingGranted: false,
           };
@@ -198,9 +208,13 @@ export function CallClient({ call }: { call: CallView }) {
         audioConstraints(choices.captureMode, choices.micId),
       );
       if (choices.cameraOn) {
-        await room.localParticipant.setCameraEnabled(true, {
-          deviceId: choices.camId,
-        });
+        try {
+          await room.localParticipant.setCameraEnabled(true, {
+            deviceId: choices.camId,
+          });
+        } catch {
+          setCameraOn(false);
+        }
       }
       attachLocal();
       room.remoteParticipants.forEach((participant) => {
@@ -208,7 +222,7 @@ export function CallClient({ call }: { call: CallView }) {
           if (publication.track) attachRemote(publication.track);
         });
       });
-      setPartnerHere(room.remoteParticipants.size > 0);
+      showPeople();
       setStatus("In the call");
 
       if (DEVICE_COPY && choices.recordingGranted) {
@@ -274,6 +288,30 @@ export function CallClient({ call }: { call: CallView }) {
     }
   }
 
+  async function startRecording() {
+    setStartError(null);
+    setRecordingStatus("starting");
+    try {
+      const response = await fetch(`/api/calls/${call.id}/recording`, {
+        method: "POST",
+      });
+      const body = (await response.json()) as {
+        recordingStatus?: string;
+        error?: { message?: string };
+      };
+      if (!response.ok || !body.recordingStatus) {
+        throw new Error(body.error?.message);
+      }
+      setRecordingStatus(body.recordingStatus);
+    } catch (error) {
+      setRecordingStatus("none");
+      setStartError(
+        (error instanceof Error && error.message) ||
+          "Recording did not start. Try again.",
+      );
+    }
+  }
+
   async function leave() {
     await finishCapture();
     await roomRef.current?.disconnect();
@@ -287,6 +325,18 @@ export function CallClient({ call }: { call: CallView }) {
     await roomRef.current?.disconnect();
     router.push(`/c/${call.id}`);
   }
+
+  const name = otherName ?? "the other person";
+  const canRecord = Boolean(partnerHere && agreed?.me && agreed.other);
+  const recordHint = !agreed
+    ? null
+    : !agreed.me
+      ? "You haven't agreed to recording. To change that, press Leave and join again."
+      : !partnerHere
+        ? `You can record once ${name} is here.`
+        : !agreed.other
+          ? `${name} hasn't agreed to recording. They can press Leave and join again to change that.`
+          : "You both agreed. Press Start recording when you are ready.";
 
   const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const seconds = String(elapsed % 60).padStart(2, "0");
@@ -309,7 +359,7 @@ export function CallClient({ call }: { call: CallView }) {
           ) : recordingStatus === "starting" ? (
             "Starting"
           ) : (
-            "Not recording yet"
+            "Not recording"
           )}
         </span>
         <span>
@@ -346,8 +396,12 @@ export function CallClient({ call }: { call: CallView }) {
           />
           {partnerHere ? null : (
             <div className="msg">
-              <h2>Waiting for {otherName ?? "the other person"}</h2>
-              <p>Stay on this page. The call starts when they join.</p>
+              <h2>Waiting for {name}</h2>
+              <p>
+                {host
+                  ? "Stay on this page. They can join any time from your link."
+                  : "Stay on this page. The call starts when they join."}
+              </p>
             </div>
           )}
           <span className="tag">{otherName ?? "Partner"}</span>
@@ -375,7 +429,22 @@ export function CallClient({ call }: { call: CallView }) {
           Saving your voice. Keep this tab open.
         </p>
       ) : null}
+      {recordingStatus === "none" && (startError ?? recordHint) ? (
+        <p className="rechint" role="status">
+          {startError ?? recordHint}
+        </p>
+      ) : null}
       <nav className="ctl" aria-label="Call controls">
+        {recordingStatus === "none" ? (
+          <button
+            className="rec"
+            type="button"
+            disabled={!canRecord}
+            onClick={() => void startRecording()}
+          >
+            Start recording
+          </button>
+        ) : null}
         <button type="button" className={muted ? "off" : ""} onClick={() => void toggleMute()}>
           {muted ? "Unmute" : "Mute"}
         </button>
@@ -404,7 +473,12 @@ export function CallClient({ call }: { call: CallView }) {
         <div className="scrim">
           <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="end-title">
             <h2 id="end-title">End the call for both of you?</h2>
-            <p>Recording stops and we start preparing your files. You cannot restart this conversation.</p>
+            <p>
+              {recordingStatus === "none"
+                ? "Nothing has been recorded, so there will be no files."
+                : "Recording stops and we start preparing your files."}{" "}
+              You cannot restart this conversation.
+            </p>
             <div className="row acts">
               <button className="btn danger" type="button" onClick={() => void endForBoth()}>
                 End for both

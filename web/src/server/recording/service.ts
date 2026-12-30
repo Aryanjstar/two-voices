@@ -1,5 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { bothAgreed } from "@/server/calls/consent";
+import { CallFailure } from "@/server/calls/errors";
+import { applyCallEvent } from "@/server/calls/events";
+import { getCallFor } from "@/server/calls/service";
 import { db } from "@/server/db";
 import { withLock } from "@/server/db/lock";
 import {
@@ -8,6 +11,7 @@ import {
   serverRecordings,
 } from "@/server/db/schema";
 import { uuidv7 } from "@/server/ids";
+import { connectedIdentities } from "@/server/livekit/client";
 import {
   startDualAudioEgress,
   startVideoEgress,
@@ -30,8 +34,40 @@ async function setRecordingStatus(
   return updated.length > 0;
 }
 
-export async function maybeStartRecording(callId: string): Promise<void> {
-  await withLock(`start:${callId}`, () => startOnce(callId));
+/** Someone in the call pressed "Start recording". */
+export async function startRecording(
+  userId: string,
+  callId: string,
+): Promise<string> {
+  const view = await getCallFor(userId, callId);
+  if (!view) throw new CallFailure("NOT_FOUND");
+  if (view.status !== "open" && view.status !== "live") {
+    throw new CallFailure("CONFLICT", "CALL_ENDED");
+  }
+  if (view.recordingStatus === "none") {
+    if (!(await bothAgreed(callId))) {
+      throw new CallFailure(
+        "CONFLICT",
+        "CONSENT_MISSING",
+        "Both of you need to agree to recording first.",
+      );
+    }
+    if (!(await maybeStartRecording(callId))) return "starting";
+  }
+  const after = await getCallFor(userId, callId);
+  if (!after || after.recordingStatus === "none") {
+    throw new CallFailure(
+      "CONFLICT",
+      "PARTNER_ABSENT",
+      "Both of you need to be in the call.",
+    );
+  }
+  return after.recordingStatus;
+}
+
+/** Returns false when the other person's press is already starting it. */
+export async function maybeStartRecording(callId: string): Promise<boolean> {
+  return withLock(`start:${callId}`, () => startOnce(callId));
 }
 
 async function startOnce(callId: string): Promise<void> {
@@ -49,8 +85,10 @@ async function startOnce(callId: string): Promise<void> {
     .where(eq(callParticipants.callId, callId));
   const seatA = people.find((person) => person.seat === "a");
   const seatB = people.find((person) => person.seat === "b");
-  if (!seatA?.firstJoinedAt || !seatB?.firstJoinedAt) return;
-  if (seatA.lastLeftAt || seatB.lastLeftAt) return;
+  if (!seatA || !seatB) return;
+  const here = await connectedIdentities(call.roomName);
+  if (!here.includes(seatA.id) || !here.includes(seatB.id)) return;
+  await applyCallEvent(callId, { type: "started" });
 
   const existing = await db
     .select()

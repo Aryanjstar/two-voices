@@ -7,9 +7,11 @@ import { authClient } from "@/ui/auth-client";
 export function CheckEmailActions({
   email,
   kind,
+  nextPath,
 }: {
   email: string;
   kind: "verify" | "reset";
+  nextPath: string;
 }) {
   const [message, setMessage] = useState<string | null>(null);
 
@@ -28,7 +30,7 @@ export function CheckEmailActions({
           } else {
             await authClient.sendVerificationEmail({
               email,
-              callbackURL: "/home",
+              callbackURL: nextPath,
             });
           }
           setMessage("Sent again.");

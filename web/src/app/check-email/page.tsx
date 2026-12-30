@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/ui/SiteChrome";
 import { PairSeats } from "@/ui/Seats";
+import { safeNextPath } from "@/ui/safe-next";
 import { CheckEmailActions } from "./CheckEmailActions";
 
 async function CheckEmailContent({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; kind?: string }>;
+  searchParams: Promise<{ email?: string; kind?: string; next?: string }>;
 }) {
   const params = await searchParams;
   const email = params.email ?? "your email";
@@ -31,7 +32,7 @@ async function CheckEmailContent({
               to finish.
             </p>
             <p className="soft">It can take a minute. Look in spam too.</p>
-            <CheckEmailActions email={params.email ?? ""} kind={kind} />
+            <CheckEmailActions email={params.email ?? ""} kind={kind} nextPath={safeNextPath(params.next)} />
           </div>
           <PairSeats />
         </div>
@@ -44,7 +45,7 @@ async function CheckEmailContent({
 export default function CheckEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; kind?: string }>;
+  searchParams: Promise<{ email?: string; kind?: string; next?: string }>;
 }) {
   return (
     <Suspense fallback={<p className="page main">Loading.</p>}>

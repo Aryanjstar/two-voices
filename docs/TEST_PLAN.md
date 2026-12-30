@@ -41,6 +41,8 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 1.18 | FR-1.6 | E | Change name; change password with a second session open; link Google | Name updates, second session ends, Google works |
 | 1.19 | Edge | E | Invite opened with an Instagram and a LinkedIn in-app browser user agent | "Open this in Chrome or Safari" shown |
 | 1.20 | FR-1.3 | I, E | Host emails the invite; partner, stranger, signed-out person and another site try; bad address; too many; HTML in the name or title | Only the host sends, to one valid address, within the limits. The address is not saved. HTML is escaped |
+| 1.21 | FR-1.4 | D | Host waits alone in the call, leaves and returns; then the partner opens the invite | The invite stays open and the partner gets the seat |
+| 1.22 | FR-1.4 | E | Signed-out partner opens the link, signs up, confirms by email; host is already in the call | Sees who invited them, joins, reaches the lobby. A signed-in partner goes straight to the lobby |
 | 1.16 | FR-1.5 | D, E | Host, partner and a stranger open `/home` | Both participants see the call; the stranger does not |
 
 ## 3. Slice 2: call
@@ -49,7 +51,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 |---|---|---|---|---|
 | 2.1 | FR-2.1 | E | Mic blocked, then allowed | Join disabled with steps, then enabled |
 | 2.2 | FR-2.1 | E | Silent microphone file | Page says it has not heard you; Join still works, so a quiet voice is never locked out |
-| 2.3 | FR-2.2 | E | Headphones yes, then no | Browser reports processing off, then echo cancellation on |
+| 2.3 | FR-2.2 | E | Headphones left at no, then yes | Echo cancellation on, then all processing off |
 | 2.4 | FR-2.3 | L | Mute, camera, change device, leave, end for both | Other side updates within 1 second |
 | 2.17 | FR-2.6 | E | Partner opens the lobby, then closes it | Host's lobby and dashboard show it within 10 seconds, clear within 20 |
 | 2.18 | Design | E | Every page at 360, 390, 820, 1280 and 1720 wide, and 844 by 390 sideways | No sideways scroll, no cut-off labels, call controls always visible |
@@ -73,7 +75,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 3.1 | FR-3.1 | E | Read the notice in both languages, agree | Version, language and time stored; both boxes start empty |
 | 3.2 | FR-3.1 | E | 18+ not confirmed | Cannot agree to recording |
 | 3.3 | Rule 1 | D, L | Every mix of yes, no and no answer | Recording starts only for yes and yes |
-| 3.4 | FR-3.2 | L | Both agree and join | "Recording" within 10 seconds |
+| 3.4 | FR-3.2 | L | Both agree, join, and one presses Start | Not recording before the press; "Recording" within 10 seconds after |
 | 3.5 | FR-3.2 | L | Recorder switched off | Badge names what is working; device capture continues |
 | 3.6 | FR-3.2 | L | No, changed to yes during the call | Recording starts then |
 | 3.7 | FR-3.3 | L | Known file spoken for 10 minutes | Stored samples have no gap or repeat |
@@ -88,6 +90,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 3.16 | Edge | E | Device storage full | Notice shown; server copy used |
 | 3.17 | API | D | Same piece twice; same number with other content; piece after closing | Accepted; `409`; `UPLOAD_CLOSED` |
 | 3.18 | Security | L | Use an upload link to read, replace or delete | Refused |
+| 3.19 | FR-3.2 | D, L | Start pressed with an answer missing, with one person away, by a stranger, and by both at once | Refused, refused, 404, and exactly one recording |
 
 ## 5. Slice 4: processing
 

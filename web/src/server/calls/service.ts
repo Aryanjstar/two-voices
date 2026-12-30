@@ -287,6 +287,18 @@ export async function getCallFor(
   return toView(row.call, row.participant);
 }
 
+/** In the call now, or in the lobby within the last 15 seconds. */
+export function isHere(
+  person: typeof callParticipants.$inferSelect | undefined,
+  now: number,
+): boolean {
+  if (!person) return false;
+  if (person.firstJoinedAt && !person.lastLeftAt) return true;
+  return Boolean(
+    person.lastSeenAt && now - person.lastSeenAt.getTime() <= 15_000,
+  );
+}
+
 export async function listCallsFor(
   userId: string,
   cursor?: string | null,
@@ -323,10 +335,7 @@ export async function listCallsFor(
       .from(callParticipants)
       .where(eq(callParticipants.callId, row.call.id));
     const partner = people.find((person) => person.id !== row.participant.id);
-    const partnerInLobby = Boolean(
-      partner?.lastSeenAt &&
-        Date.now() - partner.lastSeenAt.getTime() <= 15_000,
-    );
+    const partnerInLobby = isHere(partner, Date.now());
     items.push({
       id: view.id,
       title: view.title,
@@ -375,7 +384,9 @@ export async function getInvite(code: string): Promise<InviteView | null> {
     hostFirstName: firstName(host?.displayName ?? "Someone"),
     language: call.language as CallLanguage,
     expiresAt: call.inviteExpiresAt.toISOString(),
-    seatFree: !people.some((person) => person.seat === "b") && status === "open",
+    seatFree:
+      !people.some((person) => person.seat === "b") &&
+      (status === "open" || status === "live"),
     status,
   };
 }
@@ -431,9 +442,6 @@ export async function acceptInvite(
       return call.id;
     }
 
-    if (status !== "open") {
-      throw new CallFailure("CONFLICT", "CALL_ENDED", "This conversation has ended.");
-    }
     if (people.some((person) => person.seat === "b")) {
       throw new CallFailure("CONFLICT", "CALL_FULL", "This conversation is full.");
     }

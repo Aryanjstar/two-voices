@@ -43,7 +43,6 @@ test("2.5 partner calling the end-for-both route gets HOST_ONLY", async ({
 
   await signUp(partnerPage, "Kabir Shah", emailFor("end-partner"));
   await partnerPage.goto(url);
-  await partnerPage.getByRole("button", { name: /join/i }).click();
   await expect(partnerPage).toHaveURL(/\/c\/.+\/lobby/);
 
   const callId = partnerPage.url().match(/\/c\/([^/]+)\//)?.[1];

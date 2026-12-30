@@ -91,6 +91,10 @@ const host = await (await ba.newContext({ acceptDownloads: true })).newPage();
 const partner = await (await bb.newContext({ ...phone, acceptDownloads: true })).newPage();
 for (const [n, p] of [["host", host], ["partner", partner]]) {
   p.setDefaultTimeout(20000);
+  await p.addInitScript(() => {
+    const d = navigator.mediaDevices, get = d.getUserMedia.bind(d);
+    d.getUserMedia = async (c) => { const m = await get(c); window.__mic = m.getAudioTracks()[0] ?? window.__mic; return m; };
+  });
   p.on("pageerror", (e) => say(n, "page error", e.message.slice(0, 200)));
   p.on("console", (m) => m.type() === "error" && say(n, "console", m.text().slice(0, 200)));
 }
@@ -98,30 +102,47 @@ let room;
 try {
   const s = Date.now();
   await signUp(host, "Asha Rao", `asha-${s}@example.com`);
-  await signUp(partner, "Kabir Shah", `kabir-${s}@example.com`);
-  say("both signed in");
+  say("host signed in");
   await host.goto(`${BASE}/new`);
   await host.getByLabel("Title").fill("Food in Delhi");
   await host.getByRole("button", { name: "Create and get link" }).click();
   await host.getByRole("heading", { name: "Now send this to one person" }).waitFor();
   const text = await host.locator(".msg .u").innerText();
   const invite = text.startsWith("http") ? text : `http://${text}`;
-  await partner.goto(invite);
-  await partner.getByRole("button", { name: /Join/ }).click();
-  await partner.waitForURL(/\/lobby/);
-  await host.goto(invite);
-  await host.waitForURL(/\/lobby/);
   const id = host.url().match(/\/c\/([^/]+)/)[1];
   room = execFileSync("psql", ["postgres://127.0.0.1:5432/two_voices", "-Atc", `select room_name from calls where id='${id}'`], { encoding: "utf8" }).trim();
   void relayLoop(() => room);
-  await Promise.all([host, partner].map(async (p) => {
+  const enter = async (p, name) => {
     await p.getByText("We can hear you", { exact: true }).waitFor({ timeout: 30000 });
     await p.getByLabel("Record this conversation").check();
     await p.getByLabel("I am 18 or older").check();
-    await p.getByRole("button", { name: "Join and record" }).click();
+    await p.screenshot({ path: `${OUT}/lobby-${name}.png`, fullPage: true });
+    await p.getByRole("button", { name: "Join the call" }).click();
     await p.waitForURL(/\/call$/, { timeout: 30000 });
-  }));
+  };
+  // The host goes in first and waits, as people do in real life.
+  await host.getByRole("link", { name: "Go to the lobby" }).click();
+  await enter(host, "host");
+  await host.getByText("In the call", { exact: true }).waitFor();
+  await wait(3000);
+  await host.screenshot({ path: `${OUT}/waiting.png` });
+  say("host waiting alone in the call");
+  await partner.goto(invite);
+  await partner.getByRole("link", { name: "Sign in to join" }).waitFor();
+  await signUp(partner, "Kabir Shah", `kabir-${s}@example.com`);
+  await partner.goto(invite);
+  await partner.waitForURL(/\/lobby/);
+  await partner.getByText("Asha Rao is here and waiting for you").waitFor();
+  await enter(partner, "partner");
+  await Promise.all([host, partner].map((p) => p.getByText("You both agreed.").waitFor({ timeout: 20000 })));
   say("both in the call");
+  await wait(5000);
+  if (await host.locator(".badge.live").count()) throw new Error("recording started by itself");
+  await host.screenshot({ path: `${OUT}/ready.png` });
+  await partner.screenshot({ path: `${OUT}/ready-partner.png` });
+  say("mic echo removal", JSON.stringify(await Promise.all([host, partner].map((p) => p.evaluate(() => window.__mic?.getSettings().echoCancellation)))));
+  await partner.getByRole("button", { name: "Start recording" }).click();
+  say("partner pressed start");
   await Promise.all([host, partner].map((p) => p.locator(".badge.live").waitFor({ timeout: 60000 })));
   say("RECORDING shown to both");
   await wait(6000);

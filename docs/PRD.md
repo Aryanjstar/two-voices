@@ -90,7 +90,7 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-2.1 Lobby check.** Camera preview, live mic level, device choice, and fix-it steps when permission is blocked. AC: with a blocked mic, Join stays disabled and the page says what to do. With a silent mic, the page says it has not heard you, but Join still works.
 
-**FR-2.2 Headphones.** The lobby asks for wired headphones. AC: "Yes" selects **Studio** capture (no echo, noise or volume processing). "No" selects **Standard** (echo cancellation on), and the report says so. A likely Bluetooth microphone gets a warning, since it often lowers audio quality.
+**FR-2.2 Headphones.** The lobby asks about headphones, with "No" chosen first so nobody hears an echo. AC: "Yes" selects **Studio** capture (no echo, noise or volume processing). "No" selects **Standard** (echo cancellation on), and the report says so. A likely Bluetooth microphone gets a warning, since it often lowers audio quality.
 
 **FR-2.3 Call controls.** Host and partner have the same mute, camera and device controls, each for themselves only; neither can unmute the other or turn on their camera. Either can **leave**, and rejoin while the call is live. Only the host has **End for both**. Camera on or off is chosen in the lobby and can change at any time; one person can use video while the other uses voice only. A missing or blocked camera never blocks joining. AC: the other person sees a mute or camera change within one second on a good connection.
 
@@ -102,7 +102,7 @@ Speech-AI companies need natural conversation, but ordinary meeting tools give t
 
 **FR-3.1 Consent.** Shown in English and Hindi: what is recorded, why, who can see it, how long it is kept, how to withdraw, and that copies already downloaded cannot be called back. Two separate choices: recording, and AI training. The person also confirms they are 18 or older. AC: each decision is stored with the notice version, language and time.
 
-**FR-3.2 Start.** AC: recording starts only when both are connected and both agreed, and the badge reaches "Recording" within 10 seconds. If someone first says no and changes to yes during the call, it starts then. The badge reads "Starting", then "Recording" when the server recording and both devices confirm. If only some sources work, it says which.
+**FR-3.2 Start.** Recording never starts by itself. Once both are connected and both agreed, either person can press **Start recording**. AC: the button is disabled with the reason until then, and the badge reaches "Recording" within 10 seconds of the press. The badge reads "Starting", then "Recording" when the server recording and both devices confirm. If only some sources work, it says which.
 
 **FR-3.3 On-device capture.** Uncompressed 48 kHz mono audio is written to the browser's storage in 5-second pieces and uploaded during the call. AC: call audio takes priority over uploads on a weak network, and a page crash loses at most 5 seconds.
 

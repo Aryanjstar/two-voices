@@ -65,6 +65,23 @@ export async function mintRoomToken(input: {
   return token.toJwt();
 }
 
+/** Who is connected right now, asked of the call server itself. */
+export async function connectedIdentities(roomName: string): Promise<string[]> {
+  const config = livekitConfig();
+  if (!config) return [];
+  const client = new RoomServiceClient(
+    livekitHttpUrl(config.url),
+    config.apiKey,
+    config.apiSecret,
+  );
+  try {
+    const people = await client.listParticipants(roomName);
+    return people.map((person) => person.identity);
+  } catch {
+    return [];
+  }
+}
+
 export async function deleteRoom(roomName: string): Promise<void> {
   const config = livekitConfig();
   if (!config) return;

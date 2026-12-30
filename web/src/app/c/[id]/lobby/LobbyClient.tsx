@@ -29,7 +29,9 @@ export function LobbyClient({ call, english, hindi }: Props) {
   const [micId, setMicId] = useState("");
   const [camId, setCamId] = useState("");
   const [cameraOn, setCameraOn] = useState(true);
-  const [headphones, setHeadphones] = useState(true);
+  const [cameraProblem, setCameraProblem] = useState(false);
+  // Off unless they say so: without headphones the other person hears an echo.
+  const [headphones, setHeadphones] = useState(false);
   const [locale, setLocale] = useState<"en" | "hi">("en");
   const [record, setRecord] = useState(false);
   const [training, setTraining] = useState(false);
@@ -42,8 +44,9 @@ export function LobbyClient({ call, english, hindi }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
 
   const notice = locale === "hi" ? hindi : english;
-  const otherName =
-    call.seat === "a" ? call.partnerName : call.hostName;
+  const [otherName, setOtherName] = useState(
+    call.seat === "a" ? call.partnerName : call.hostName,
+  );
   const captureMode: CaptureMode = headphones ? "studio" : "standard";
   const selectedMic = mics.find((item) => item.deviceId === micId);
   const btWarning = selectedMic
@@ -56,10 +59,9 @@ export function LobbyClient({ call, english, hindi }: Props) {
     if (micError) return "Allow the microphone first.";
     if (!adult) return "Confirm you are 18 or older.";
     if (!heard) return "We haven't heard you yet. Say something to check your microphone.";
-    if (record && !otherName) return "Recording starts only when the other person agrees too.";
-    if (record) return `Recording starts only when ${otherName} agrees too.`;
-    return "You can join without recording.";
-  }, [adult, heard, micError, otherName, record]);
+    if (record) return "Nothing records yet. Once you both agree, press Start recording in the call.";
+    return "You can join without agreeing to recording.";
+  }, [adult, heard, micError, record]);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,8 +71,13 @@ export function LobbyClient({ call, english, hindi }: Props) {
           method: "POST",
         });
         if (!response.ok) return;
-        const body = (await response.json()) as { partnerHere: boolean };
-        if (!cancelled) setPartnerHere(body.partnerHere);
+        const body = (await response.json()) as {
+          partnerHere: boolean;
+          partnerName: string | null;
+        };
+        if (cancelled) return;
+        setPartnerHere(body.partnerHere);
+        if (body.partnerName) setOtherName(body.partnerName);
       } catch {
         // Presence is advisory.
       }
@@ -92,12 +99,24 @@ export function LobbyClient({ call, english, hindi }: Props) {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       setMicError(null);
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: audioConstraints(captureMode, micId || undefined),
-          video: cameraOn
-            ? { deviceId: camId ? { exact: camId } : undefined }
-            : false,
-        });
+        const audio = audioConstraints(captureMode, micId || undefined);
+        const stream = await navigator.mediaDevices
+          .getUserMedia({
+            audio,
+            video: cameraOn
+              ? { deviceId: camId ? { exact: camId } : undefined }
+              : false,
+          })
+          .catch(async (error: unknown) => {
+            if (!cameraOn) throw error;
+            // A blocked or busy camera must not stop anyone from joining.
+            const voiceOnly = await navigator.mediaDevices.getUserMedia({ audio });
+            if (!stopped) {
+              setCameraProblem(true);
+              setCameraOn(false);
+            }
+            return voiceOnly;
+          });
         if (stopped) {
           stream.getTracks().forEach((track) => track.stop());
           return;
@@ -282,23 +301,39 @@ export function LobbyClient({ call, english, hindi }: Props) {
           <input
             type="checkbox"
             checked={cameraOn}
-            onChange={(event) => setCameraOn(event.target.checked)}
+            onChange={(event) => {
+              setCameraProblem(false);
+              setCameraOn(event.target.checked);
+            }}
           />
           <span>
             Join with my camera on
-            <small>You can change this during the call.</small>
+            <small>
+              {cameraProblem
+                ? "We couldn't use your camera. It may be blocked or open in another app. You can still join by voice."
+                : "You can change this during the call."}
+            </small>
           </span>
         </label>
       </section>
       <form
         className="stack lg"
+        aria-label="Join the call"
         onSubmit={(event) => {
           event.preventDefault();
           if (canJoin) void join(record);
         }}
       >
+        <p className={partnerHere ? "partner here" : "partner"} role="status">
+          <i></i>
+          {partnerHere && otherName
+            ? `${otherName} is here and waiting for you`
+            : otherName
+              ? `${otherName} is not here yet. You can go in and wait.`
+              : "Nobody has joined yet. You can go in and wait."}
+        </p>
         <fieldset>
-          <legend>Are you wearing wired headphones?</legend>
+          <legend>Are you wearing headphones?</legend>
           <div className="opts">
             <label>
               <input
@@ -320,8 +355,8 @@ export function LobbyClient({ call, english, hindi }: Props) {
             </label>
           </div>
           <p className="sm soft" style={{ marginTop: "var(--s2)" }}>
-            Yes gives the best sound, with nothing filtered. If no, we remove
-            echo, which slightly changes your voice.
+            Choose Yes only if they are on now. It gives the purest sound, but on
+            speakers the other person hears an echo.
           </p>
         </fieldset>
         <fieldset className="consent">
@@ -367,26 +402,11 @@ export function LobbyClient({ call, english, hindi }: Props) {
         </fieldset>
         {formError ? <p className="err">{formError}</p> : null}
         <div className="stack" style={{ gap: "var(--s2)" }}>
-          <button className="btn primary wide" type="submit" disabled={!canJoin || !record}>
-            Join and record
+          <button className="btn primary wide" type="submit" disabled={!canJoin}>
+            Join the call
           </button>
           <p className="sm soft">{joinHint}</p>
-          <button
-            className="btn wide"
-            type="button"
-            disabled={!canJoin}
-            onClick={() => void join(false)}
-          >
-            Join without recording
-          </button>
         </div>
-        <p className="sm soft">
-          {partnerHere && otherName
-            ? `${otherName} is in the lobby.`
-            : otherName
-              ? `Waiting for ${otherName}.`
-              : "Nobody has joined yet."}
-        </p>
       </form>
     </div>
   );

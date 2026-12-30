@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { WebhookEvent } from "livekit-server-sdk";
 import { applyCallEvent } from "@/server/calls/events";
 import { CallFailure } from "@/server/calls/errors";
@@ -49,7 +49,7 @@ async function markJoined(
       ),
     );
   if (!person) return;
-  if (person.lastSeenAt && person.lastSeenAt.getTime() > at.getTime()) return;
+  // Not compared with lastSeenAt: the lobby updates that until the moment they join.
   if (person.lastLeftAt && person.lastLeftAt.getTime() > at.getTime()) return;
 
   await db
@@ -60,7 +60,15 @@ async function markJoined(
       lastLeftAt: null,
     })
     .where(eq(callParticipants.id, participantId));
-  await applyCallEvent(callId, { type: "started", at });
+  // One person waiting alone has not started the call, so the invite stays open.
+  const people = await db
+    .select()
+    .from(callParticipants)
+    .where(eq(callParticipants.callId, callId));
+  const present = people.filter((row) => row.firstJoinedAt && !row.lastLeftAt);
+  if (present.length === 2) {
+    await applyCallEvent(callId, { type: "started", at });
+  }
   log("call.join", { call_id: callId, participant_id: participantId });
 }
 
@@ -79,8 +87,19 @@ async function markLeft(
       ),
     );
   if (!person) return;
-  if (person.lastSeenAt && person.lastSeenAt.getTime() > at.getTime()) return;
   if (person.lastLeftAt && person.lastLeftAt.getTime() >= at.getTime()) return;
+  const [rejoined] = await db
+    .select({ eventId: webhookEvents.eventId })
+    .from(webhookEvents)
+    .where(
+      and(
+        eq(webhookEvents.type, "participant_joined"),
+        sql`${webhookEvents.payload}->>'identity' = ${participantId}`,
+        sql`(${webhookEvents.payload}->>'createdAt')::bigint > ${Math.floor(at.getTime() / 1000)}`,
+      ),
+    )
+    .limit(1);
+  if (rejoined) return;
 
   await db
     .update(callParticipants)
@@ -110,8 +129,6 @@ async function applyWebhookEvent(event: WebhookEvent): Promise<void> {
       return;
     }
     await markJoined(call.id, identity, at);
-    const { maybeStartRecording } = await import("@/server/recording/service");
-    await maybeStartRecording(call.id);
     return;
   }
 
@@ -124,7 +141,13 @@ async function applyWebhookEvent(event: WebhookEvent): Promise<void> {
     return;
   }
 
-  if (event.event === "room_finished" && call.status === "live") {
+  // With nothing recorded, a refresh or a short network cut must not end it here:
+  // the ticker ends it once both have been gone for two minutes.
+  if (
+    event.event === "room_finished" &&
+    call.status === "live" &&
+    call.recordingStatus !== "none"
+  ) {
     const people = await db
       .select()
       .from(callParticipants)

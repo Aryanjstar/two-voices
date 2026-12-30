@@ -34,12 +34,12 @@ test("3.2 join stays disabled until 18 or older is confirmed", async ({ page }) 
   await signUp(page, "Asha Rao", emailFor("adult"));
   await openLobby(page, "Adult check");
   await expect(page.getByText("We can hear you")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("button", { name: "Join without recording" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Join the call" })).toBeDisabled();
   await page.getByRole("checkbox", { name: /18 or older/ }).check();
-  await expect(page.getByRole("button", { name: "Join without recording" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Join the call" })).toBeEnabled();
 });
 
-test("2.3 headphones yes keeps processing off, no removes echo", async ({ page }) => {
+test("2.3 echo is removed unless they say they wear headphones", async ({ page }) => {
   await page.addInitScript(() => {
     const devices = navigator.mediaDevices;
     const original = devices.getUserMedia.bind(devices);
@@ -57,7 +57,67 @@ test("2.3 headphones yes keeps processing off, no removes echo", async ({ page }
     });
   await signUp(page, "Asha Rao", emailFor("phones"));
   await openLobby(page, "Headphones check");
-  await expect.poll(micSettings).toEqual([false, false, false]);
-  await page.getByRole("radio", { name: "No" }).check();
+  await expect(page.getByRole("radio", { name: "No" })).toBeChecked();
   await expect.poll(async () => (await micSettings())[0]).toBeTruthy();
+  await page.getByRole("radio", { name: "Yes" }).check();
+  await expect.poll(micSettings).toEqual([false, false, false]);
+});
+
+test("2.15 a camera that cannot be used never blocks joining", async ({ page }) => {
+  await page.addInitScript(() => {
+    const devices = navigator.mediaDevices;
+    const original = devices.getUserMedia.bind(devices);
+    devices.getUserMedia = async (constraints) => {
+      if (constraints?.video) throw new DOMException("In use", "NotReadableError");
+      return original(constraints);
+    };
+  });
+  await signUp(page, "Asha Rao", emailFor("camera"));
+  await openLobby(page, "Camera check");
+  await expect(page.getByText("We can hear you")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/couldn't use your camera/)).toBeVisible();
+  await page.getByRole("checkbox", { name: /18 or older/ }).check();
+  await expect(page.getByRole("button", { name: "Join the call" })).toBeEnabled();
+});
+
+test("1.22 a signed-out partner signs up from the link, sees who invited them, then joins", async ({
+  page,
+  browser,
+}) => {
+  await signUp(page, "Asha Rao", emailFor("link-host"));
+  await openLobby(page, "Weekend plans");
+  // Host goes in first, by clicking through, so earlier pages' styles stay loaded.
+  await page.getByRole("checkbox", { name: /18 or older/ }).check();
+  await page.getByRole("button", { name: "Join the call" }).click();
+  const waiting = page.locator(".v .msg");
+  await expect(waiting).toContainText("Waiting for");
+  await expect(waiting).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.getByRole("button", { name: "Start recording" })).toBeDisabled();
+
+  const id = page.url().match(/\/c\/([^/]+)/)![1];
+  const body = (await (await page.request.get(`/api/calls/${id}`)).json()) as {
+    call: { inviteUrl: string };
+  };
+  const context = await browser.newContext();
+  const partner = await context.newPage();
+  await partner.goto(body.call.inviteUrl);
+  await expect(partner.getByRole("heading", { name: "Asha invited you to talk" })).toBeVisible();
+  await partner.getByRole("link", { name: "Sign in to join" }).click();
+  await partner.getByRole("main").getByRole("link", { name: "Create account" }).click();
+  await partner.waitForURL(/sign-up/);
+  await partner.reload();
+  await partner.getByLabel("Name").fill("Kabir Shah");
+  await partner.getByLabel("Email").fill(emailFor("link-partner"));
+  await partner.getByLabel("Password").fill("Valid-Pass1!");
+  await partner.getByRole("button", { name: "Create account" }).click();
+  await expect(partner.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await partner.getByRole("button", { name: "Send it again" }).click();
+  await expect(partner.getByText("Sent again.")).toBeVisible();
+  const mail = (await (await partner.request.get("/api/test/mailbox")).json()) as { url: string };
+  await partner.goto(mail.url);
+  await expect(partner.getByRole("heading", { name: "Asha invited you to talk" })).toBeVisible();
+  await partner.getByRole("button", { name: "Join this conversation" }).click();
+  await expect(partner).toHaveURL(/\/lobby/);
+  await expect(partner.getByText("Do you agree to be recorded?")).toBeVisible();
+  await context.close();
 });

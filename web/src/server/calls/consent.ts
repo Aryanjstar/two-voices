@@ -7,7 +7,7 @@ import { callParticipants, consents } from "@/server/db/schema";
 import { uuidv7 } from "@/server/ids";
 import { log } from "@/server/log";
 import { CallFailure } from "./errors";
-import { getCallFor } from "./service";
+import { getCallFor, isHere } from "./service";
 
 export const NOTICE_VERSION = "2027-01";
 
@@ -117,17 +117,24 @@ export async function consentStateFor(
   };
 }
 
-export async function bothAgreed(callId: string): Promise<boolean> {
+/** The participant ids of everyone whose latest answer allows recording. */
+export async function agreedToRecord(callId: string): Promise<string[]> {
   const people = await db
     .select()
     .from(callParticipants)
     .where(eq(callParticipants.callId, callId));
-  if (people.length < 2) return false;
+  const agreed: string[] = [];
   for (const person of people) {
     const latest = await latestDecision(person.id, "recording");
-    if (latest?.decision !== "granted" || !latest.adultConfirmed) return false;
+    if (latest?.decision === "granted" && latest.adultConfirmed) {
+      agreed.push(person.id);
+    }
   }
-  return true;
+  return agreed;
+}
+
+export async function bothAgreed(callId: string): Promise<boolean> {
+  return (await agreedToRecord(callId)).length === 2;
 }
 
 export async function saveConsents(
@@ -173,9 +180,6 @@ export async function saveConsents(
   if (withdrawn) {
     const { withdrawRecording } = await import("./share");
     await withdrawRecording(userId, callId);
-  } else {
-    const { maybeStartRecording } = await import("@/server/recording/service");
-    await maybeStartRecording(callId);
   }
   return consentStateFor(person.id);
 }
@@ -184,7 +188,7 @@ export async function recordPresence(
   userId: string,
   callId: string,
 ): Promise<{ partnerHere: boolean; partnerName: string | null }> {
-  const { view, person } = await participantFor(userId, callId);
+  const { person } = await participantFor(userId, callId);
   const now = new Date();
   await db
     .update(callParticipants)
@@ -196,8 +200,8 @@ export async function recordPresence(
     .from(callParticipants)
     .where(eq(callParticipants.callId, callId));
   const partner = others.find((row) => row.id !== person.id);
-  const partnerHere = Boolean(
-    partner?.lastSeenAt && now.getTime() - partner.lastSeenAt.getTime() <= 15_000,
-  );
-  return { partnerHere, partnerName: view.partnerName };
+  return {
+    partnerHere: isHere(partner, now.getTime()),
+    partnerName: partner?.displayName ?? null,
+  };
 }

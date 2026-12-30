@@ -8,7 +8,7 @@ Two people sign in, talk over video or voice, and get the whole conversation aft
 
 1. The host signs in with Google or email, names the conversation and sends one link, by email from the app, on WhatsApp or anywhere else.
 2. The other person opens the link and signs in. A third person can't join.
-3. In the lobby both check their microphone and agree to be recorded. Nothing is recorded until both agree.
+3. In the lobby both check their microphone and agree to be recorded. Nothing is recorded until both agree and one of them presses Start recording.
 4. They talk, with mute, camera, leave and end for both. "Recording" shows only once the server confirms it.
 5. After the call, the result page plays the conversation, shows who said what and when, and offers every file: two separate voices, both together, video, transcript (TXT, SRT, JSON) or one ZIP.
 6. The host can share it with a link that expires, or delete it.

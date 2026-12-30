@@ -65,7 +65,7 @@ export function SignUpForm({
             );
             return;
           }
-          router.push(`/check-email?email=${encodeURIComponent(email)}`);
+          router.push(`/check-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(nextPath)}`);
         }}
       >
         <p className="soft">Or use your email. We&apos;ll send a link to confirm it.</p>

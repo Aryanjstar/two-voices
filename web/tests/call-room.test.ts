@@ -6,7 +6,13 @@ import { POST as clientEventsRoute } from "@/app/api/calls/[id]/client-events/ro
 import { POST as endCallRoute } from "@/app/api/calls/[id]/end/route";
 import { POST as tokenRoute } from "@/app/api/calls/[id]/token/route";
 import { POST as livekitWebhookRoute } from "@/app/api/webhooks/livekit/route";
-import { acceptInvite, createCall, getCallFor } from "@/server/calls/service";
+import { recordPresence } from "@/server/calls/consent";
+import {
+  acceptInvite,
+  createCall,
+  getCallFor,
+  getInvite,
+} from "@/server/calls/service";
 import { db } from "@/server/db";
 import { callParticipants, calls, users, webhookEvents } from "@/server/db/schema";
 import { runTickerOnce } from "@/server/jobs/ticker";
@@ -225,6 +231,12 @@ describe("call room", () => {
       participant: { identity: partnerSeat.id },
     });
 
+    await postWebhook({
+      event: "room_finished",
+      id: crypto.randomUUID(),
+      createdAt: now - 5,
+      room: { name: call.roomName },
+    });
     await runTickerOnce();
     expect((await getCallFor(host.user.id, call.id))?.status).toBe("live");
 
@@ -234,11 +246,47 @@ describe("call room", () => {
       .set({ lastLeftAt: leftAt })
       .where(eq(callParticipants.callId, call.id));
 
+
     await runTickerOnce();
     const view = await getCallFor(host.user.id, call.id);
     expect(view?.status).toBe("ended");
     const [row] = await db.select().from(calls).where(eq(calls.id, call.id));
     expect(row?.endReason).toBe("both_left");
+  });
+
+  test("1.21 the host waiting alone in the call never closes the invite", async () => {
+    const host = await verifiedUser("early-host");
+    const partner = await verifiedUser("late-partner");
+    const { call: view } = await createCall(host.user.id, validInput);
+    const [call] = await db.select().from(calls).where(eq(calls.id, view.id));
+    const now = Math.floor(Date.now() / 1000);
+    const hook = (event: string, createdAt: number, identity?: string) =>
+      postWebhook({
+        event,
+        id: crypto.randomUUID(),
+        createdAt,
+        room: { name: call!.roomName },
+        ...(identity ? { participant: { identity } } : {}),
+      });
+
+    await hook("participant_joined", now - 60, view.participantId);
+    await hook("participant_left", now - 30, view.participantId);
+    await hook("room_finished", now - 10);
+    await hook("participant_joined", now - 5, view.participantId);
+    expect((await getCallFor(host.user.id, view.id))?.status).toBe("open");
+
+    // Calls already marked live by an earlier version accept the partner too.
+    await db.update(calls).set({ status: "live" }).where(eq(calls.id, view.id));
+    expect((await getInvite(view.inviteCode))?.seatFree).toBe(true);
+    await db.update(calls).set({ status: "open" }).where(eq(calls.id, view.id));
+
+    const joined = await acceptInvite(partner.user.id, view.inviteCode);
+    // The lobby reports presence right up to the join, in the same second.
+    await recordPresence(partner.user.id, view.id);
+    await hook("participant_joined", now, joined.call.participantId);
+    expect((await getCallFor(host.user.id, view.id))?.status).toBe("live");
+    const presence = await recordPresence(host.user.id, view.id);
+    expect(presence.partnerHere).toBe(true);
   });
 
   test("2.11 webhook with a bad signature is refused; a repeat is ignored; state never goes back", async () => {
@@ -258,7 +306,7 @@ describe("call room", () => {
 
     const first = await postWebhook(joinHost);
     expect(first.ok).toBe(true);
-    expect((await getCallFor(host.user.id, call.id))?.status).toBe("live");
+    expect((await getCallFor(host.user.id, call.id))?.status).toBe("open");
 
     const second = await postWebhook(joinHost);
     expect(second.ok).toBe(true);

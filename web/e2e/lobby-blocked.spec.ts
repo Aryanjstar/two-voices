@@ -13,6 +13,6 @@ test("2.1 blocked microphone shows the allow steps", async ({ browser }) => {
   await expect(page.getByText(/blocking the microphone/i)).toBeVisible({
     timeout: 15_000,
   });
-  await expect(page.getByRole("button", { name: "Join without recording" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Join the call" })).toBeDisabled();
   await context.close();
 });

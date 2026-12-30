@@ -67,7 +67,7 @@ A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON
 | `DELETE /calls/:id` | Host | Delete | 6 |
 | `GET /health` | Anyone | `{ "ok": true }` | 1 |
 
-There is no "start recording" route. The server starts it when both people are connected and have agreed.
+Either person starts the recording with `POST /calls/:id/recording`. The server refuses unless both have agreed (`CONSENT_MISSING`) and both are connected now (`PARTNER_ABSENT`).
 
 ## 3. Key examples
 

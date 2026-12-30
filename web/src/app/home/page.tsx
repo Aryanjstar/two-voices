@@ -80,7 +80,7 @@ async function HomeContent() {
                 return (
                   <section className="next" aria-label="Ready to start" key={call.id}>
                     <div>
-                      <h2>{name} is in the lobby</h2>
+                      <h2>{name} is waiting for you</h2>
                       <p>
                         {call.title}, in {languageLabel(call.language)}
                       </p>
