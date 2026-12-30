@@ -1,2 +1,5 @@
 .msg{margin:0;background:var(--surface);border-radius:4px 18px 18px 18px;padding:var(--s4) var(--s5);border:1px solid var(--line)}
 .msg .u{font-weight:600;overflow-wrap:anywhere}
+.mailrow{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.mailrow input{flex:1 1 220px;min-width:0;width:auto}
+[role=status]:empty{display:none}

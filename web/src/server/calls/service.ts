@@ -139,7 +139,7 @@ async function loadUser(userId: string) {
   return user;
 }
 
-async function hitRateLimit(
+export async function hitRateLimit(
   key: string,
   windowMs: number,
   max: number,

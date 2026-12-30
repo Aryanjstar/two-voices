@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/ui/CopyButton";
+import { EmailInvite } from "./EmailInvite";
 
 export function InviteReady({
   callId,
@@ -37,8 +38,9 @@ export function InviteReady({
           <br />
           <span className="u">{inviteUrl.replace(/^https?:\/\//, "")}</span>
         </blockquote>
+        <EmailInvite callId={callId} />
         <div className="row acts">
-          <a className="btn primary" href={whatsapp}>
+          <a className="btn" href={whatsapp}>
             Send on WhatsApp
           </a>
           <CopyButton text={fullMessage} label="Copy message" />

@@ -39,6 +39,7 @@ A private API for our own pages. Base path `/api`. Names are `camelCase` in JSON
 | `GET /calls?cursor=` | User | Conversations I hosted or joined, 20 per page, newest first | 1 |
 | `POST /calls` | User | Create | 1 |
 | `GET /calls/:id` | Participant | Everything the lobby and result page need | 1 |
+| `POST /calls/:id/invite-email` | Host | Email the invite to one address. 5 a day to an address, 10 a day from a host. The address is not saved | 1 |
 | `POST /calls/:id/cancel` | Host | Cancel before it starts | 1 |
 | `GET /invites/:code` | Anyone with the link | Title, host's first name, language, expiry, whether the seat is free. Nothing else. Rate limited | 1 |
 | `POST /invites/:code/accept` | User | Take seat B. Calling again as host or partner returns the same call, not an error | 1 |

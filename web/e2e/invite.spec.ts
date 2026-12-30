@@ -161,3 +161,16 @@ test("1.19 Instagram and LinkedIn in-app browsers ask to open Chrome or Safari",
     await context.close();
   }
 });
+
+test("1.20 host emails the invite from the page", async ({ page }) => {
+  await signUp(page, "Asha Rao", emailFor("host-mail"));
+  await createConversation(page, "Food in Delhi");
+  const link = await page.locator(".msg .u").innerText();
+  await page.getByLabel("Partner's email").fill("kabir@example.com");
+  await page.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByText("Invite sent to kabir@example.com")).toBeVisible();
+  const captured = await page.request.get("/api/test/mailbox");
+  const mail = (await captured.json()) as { url: string; kind: string };
+  expect(mail.kind).toBe("invite");
+  expect(mail.url).toContain(link.replace(/^https?:\/\//, ""));
+});

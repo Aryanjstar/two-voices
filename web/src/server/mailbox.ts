@@ -1,5 +1,5 @@
 export type MailMessage = {
-  kind: "verify" | "reset";
+  kind: "verify" | "reset" | "invite";
   url: string;
   to?: string;
 };

@@ -4,6 +4,7 @@ import { GET as getCallRoute } from "@/app/api/calls/[id]/route";
 import { POST as cancelCallRoute } from "@/app/api/calls/[id]/cancel/route";
 import { POST as clientEventsRoute } from "@/app/api/calls/[id]/client-events/route";
 import { POST as endCallRoute } from "@/app/api/calls/[id]/end/route";
+import { POST as inviteEmailRoute } from "@/app/api/calls/[id]/invite-email/route";
 import { POST as tokenRoute } from "@/app/api/calls/[id]/token/route";
 import { GET as listCallsRoute, POST as createCallRoute } from "@/app/api/calls/route";
 import { POST as acceptInviteRoute } from "@/app/api/invites/[code]/accept/route";
@@ -13,6 +14,8 @@ import {
   createCall,
   getCallFor,
 } from "@/server/calls/service";
+import { inviteEmailContent } from "@/server/email";
+import { mailbox } from "@/server/mailbox";
 import { db } from "@/server/db";
 import { callParticipants, calls, users } from "@/server/db/schema";
 import {
@@ -352,5 +355,66 @@ describe("calls", () => {
     expect(strangerBody.calls.map((call) => call.id)).not.toContain(
       created.call.id,
     );
+  });
+
+  test("1.20 only the host can email the invite, within limits", async () => {
+    const host = await verifiedUser("mail-host");
+    const partner = await verifiedUser("mail-partner");
+    const stranger = await verifiedUser("mail-stranger");
+    const { call } = await createCall(host.user.id, validInput);
+    const send = (cookie: string, email: unknown, origin = AUTH_ORIGIN) =>
+      inviteEmailRoute(
+        new Request(`${AUTH_ORIGIN}/api/calls/${call.id}/invite-email`, {
+          method: "POST",
+          headers: { cookie, origin, "content-type": "application/json" },
+          body: JSON.stringify({ email }),
+        }),
+        { params: Promise.resolve({ id: call.id }) },
+      );
+    mailbox.length = 0;
+
+    expect((await send(host.cookie, " Kabir@Example.com ")).status).toBe(200);
+    expect(mailbox).toEqual([
+      { kind: "invite", url: call.inviteUrl, to: "kabir@example.com" },
+    ]);
+
+    expect((await send("", "a@example.com")).status).toBe(401);
+    expect((await send(stranger.cookie, "a@example.com")).status).toBe(404);
+    expect(
+      (await send(host.cookie, "a@example.com", "https://evil.example")).status,
+    ).toBe(403);
+    for (const bad of ["", "nope", "a@b.com,c@d.com", ["a@b.com"], null]) {
+      expect((await send(host.cookie, bad)).status).toBe(400);
+    }
+    expect(mailbox).toHaveLength(1);
+
+    for (let i = 0; i < 4; i += 1) {
+      expect((await send(host.cookie, "kabir@example.com")).status).toBe(200);
+    }
+    expect((await send(host.cookie, "kabir@example.com")).status).toBe(429);
+    for (let i = 0; i < 5; i += 1) {
+      expect((await send(host.cookie, `p${i}@example.com`)).status).toBe(200);
+    }
+    expect((await send(host.cookie, "p9@example.com")).status).toBe(429);
+
+    await acceptInvite(partner.user.id, call.inviteCode);
+    expect((await send(partner.cookie, "a@example.com")).status).toBe(403);
+    expect((await send(host.cookie, "a@example.com")).status).toBe(409);
+    expect(mailbox).toHaveLength(10);
+  });
+
+  test("1.20 names and titles cannot add HTML or lines to the email", () => {
+    const mail = inviteEmailContent({
+      to: "kabir@example.com",
+      url: "https://talk.example/j/abc",
+      hostName: "Asha\r\nBcc: x@example.com <b>",
+      title: '<a href="https://evil.example">Win</a>',
+      language: "Hinglish",
+      expires: "6 January",
+    });
+    expect(mail.subject).not.toMatch(/[\r\n]/);
+    expect(mail.html).not.toContain("<b>");
+    expect(mail.html).not.toContain('href="https://evil.example"');
+    expect(mail.html).toContain('href="https://talk.example/j/abc"');
   });
 });

@@ -40,6 +40,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 1.17 | FR-1.3 | E | WhatsApp, copy message and copy link after creating, Hindi title included | Correct text and link each time |
 | 1.18 | FR-1.6 | E | Change name; change password with a second session open; link Google | Name updates, second session ends, Google works |
 | 1.19 | Edge | E | Invite opened with an Instagram and a LinkedIn in-app browser user agent | "Open this in Chrome or Safari" shown |
+| 1.20 | FR-1.3 | I, E | Host emails the invite; partner, stranger, signed-out person and another site try; bad address; too many; HTML in the name or title | Only the host sends, to one valid address, within the limits. The address is not saved. HTML is escaped |
 | 1.16 | FR-1.5 | D, E | Host, partner and a stranger open `/home` | Both participants see the call; the stranger does not |
 
 ## 3. Slice 2: call

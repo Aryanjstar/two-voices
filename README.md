@@ -6,7 +6,7 @@ Two people sign in, talk over video or voice, and get the whole conversation aft
 
 ## What happens in a call
 
-1. The host signs in with Google or email, names the conversation and sends one link.
+1. The host signs in with Google or email, names the conversation and sends one link, by email from the app, on WhatsApp or anywhere else.
 2. The other person opens the link and signs in. A third person can't join.
 3. In the lobby both check their microphone and agree to be recorded. Nothing is recorded until both agree.
 4. They talk, with mute, camera, leave and end for both. "Recording" shows only once the server confirms it.
