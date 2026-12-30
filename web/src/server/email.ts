@@ -18,6 +18,9 @@ async function deliver(message: MailMessage, content: Content): Promise<void> {
         from: env.EMAIL_FROM,
         to: [message.to],
         ...content,
+        // A different id each time keeps Gmail from joining two emails into one
+        // thread and hiding the button of the second behind "...".
+        headers: { "X-Entity-Ref-ID": crypto.randomUUID() },
       }),
     });
     if (!response.ok) {
@@ -68,9 +71,9 @@ export function inviteEmailContent(invite: InviteEmail): Content {
   const p = (text: string, style = "") =>
     `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;${style}">${escapeHtml(text)}</p>`;
   return {
-    subject: `${host} invited you to talk on Two Voices`,
-    text: `${host} invited you to talk\n\n${about}\n\nJoin: ${invite.url}\n\n${how}\n\n${why}`,
-    html: `<div style="max-width:480px;padding:24px;font-family:Arial,sans-serif;color:#1B1F4B"><h1 style="margin:0 0 16px;font-size:24px">${escapeHtml(host)} invited you to talk</h1>${p(about)}<p style="margin:0 0 20px"><a href="${escapeHtml(invite.url)}" style="display:inline-block;padding:14px 24px;border-radius:10px;background:#1B1F4B;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">Join the conversation</a></p>${p(how)}${p(why, "color:#555A80;font-size:14px;")}</div>`,
+    subject: `${host} invited you to talk: ${title}`,
+    text: `${host} invited you to talk\n\nJoin: ${invite.url}\n\n${about}\n\n${how}\n\n${why}`,
+    html: `<div style="max-width:480px;padding:24px;font-family:Arial,sans-serif;color:#1B1F4B"><h1 style="margin:0 0 16px;font-size:24px">${escapeHtml(host)} invited you to talk</h1><p style="margin:0 0 20px"><a href="${escapeHtml(invite.url)}" style="display:inline-block;padding:14px 24px;border-radius:10px;background:#1B1F4B;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">Join the conversation</a></p>${p(about)}${p(how)}${p(why, "color:#555A80;font-size:14px;")}</div>`,
   };
 }
 

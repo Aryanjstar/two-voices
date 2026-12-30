@@ -47,6 +47,7 @@ export function CallClient({ call }: { call: CallView }) {
   const [muted, setMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
   const [partnerHere, setPartnerHere] = useState(false);
+  const [partnerVideo, setPartnerVideo] = useState(false);
   const [replaced, setReplaced] = useState(false);
   const [ending, setEnding] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -133,24 +134,28 @@ export function CallClient({ call }: { call: CallView }) {
       const [other] = room.remoteParticipants.values();
       setPartnerHere(Boolean(other));
       if (other?.name) setOtherName(other.name);
+      const cam = other?.getTrackPublication(Track.Source.Camera);
+      setPartnerVideo(Boolean(cam?.track && !cam.isMuted));
     }
 
     function attachRemote(track: RemoteTrack) {
       if (track.kind === Track.Kind.Video && remoteVideo.current) {
         track.attach(remoteVideo.current);
-        setPartnerHere(true);
       }
       if (track.kind === Track.Kind.Audio && remoteAudio.current) {
         track.attach(remoteAudio.current);
-        setPartnerHere(true);
       }
+      showPeople();
     }
 
     room
       .on(RoomEvent.TrackSubscribed, (track) => attachRemote(track))
       .on(RoomEvent.TrackUnsubscribed, (track) => {
         track.detach();
+        showPeople();
       })
+      .on(RoomEvent.TrackMuted, showPeople)
+      .on(RoomEvent.TrackUnmuted, showPeople)
       .on(RoomEvent.LocalTrackPublished, () => attachLocal())
       .on(RoomEvent.ParticipantConnected, showPeople)
       .on(RoomEvent.ParticipantDisconnected, showPeople)
@@ -374,9 +379,14 @@ export function CallClient({ call }: { call: CallView }) {
             ["--ci" as string]: "var(--ink)",
           }}
         >
-          {cameraOn ? (
-            <video ref={localVideo} autoPlay muted playsInline />
-          ) : (
+          <video
+            ref={localVideo}
+            autoPlay
+            muted
+            playsInline
+            style={{ display: cameraOn ? "block" : "none" }}
+          />
+          {cameraOn ? null : (
             <NeutralFigure fill={call.seat === "a" ? "#F5B400" : "#0B7A83"} />
           )}
           <span className="tag">You</span>
@@ -392,8 +402,11 @@ export function CallClient({ call }: { call: CallView }) {
             ref={remoteVideo}
             autoPlay
             playsInline
-            style={{ display: partnerHere ? "block" : "none" }}
+            style={{ display: partnerHere && partnerVideo ? "block" : "none" }}
           />
+          {partnerHere && !partnerVideo ? (
+            <NeutralFigure fill={call.seat === "a" ? "#0B7A83" : "#F5B400"} />
+          ) : null}
           {partnerHere ? null : (
             <div className="msg">
               <h2>Waiting for {name}</h2>

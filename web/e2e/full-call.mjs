@@ -98,6 +98,22 @@ for (const [n, p] of [["host", host], ["partner", partner]]) {
   p.on("pageerror", (e) => say(n, "page error", e.message.slice(0, 200)));
   p.on("console", (m) => m.type() === "error" && say(n, "console", m.text().slice(0, 200)));
 }
+// What a tile (0 = you, 1 = the other person) really shows: "figure", "video" or "blank".
+const tile = (p, n) => p.evaluate(async (at) => {
+  const box = document.querySelectorAll(".videos .v")[at], v = box.querySelector("video");
+  if (box.querySelector("svg.who")) return getComputedStyle(v).display === "none" ? "figure" : "both";
+  const from = v.currentTime; await new Promise((r) => setTimeout(r, 600));
+  return getComputedStyle(v).display !== "none" && v.videoWidth > 0 && v.currentTime > from ? "video" : "blank";
+}, n);
+const expectTiles = async (what, want) => {
+  let got;
+  for (let i = 0; i < 12; i++) {
+    got = (await Promise.all([tile(host, 0), tile(host, 1), tile(partner, 0), tile(partner, 1)])).join(" ");
+    if (got === want) return say("camera:", what, "OK");
+    await wait(400);
+  }
+  throw new Error(`camera: ${what}: wanted ${want}, got ${got}`);
+};
 let room;
 try {
   const s = Date.now();
@@ -163,6 +179,12 @@ try {
   await partner.getByRole("button", { name: "Mute", exact: true }).click();
   await wait(1500);
   await partner.getByRole("button", { name: "Unmute" }).click();
+  const camera = (p, name) => p.getByRole("button", { name }).click();
+  await expectTiles("both on", "video video video video");
+  await camera(partner, "Stop video"); await expectTiles("partner off", "video figure figure video");
+  await camera(host, "Stop video"); await expectTiles("both off", "figure figure figure figure");
+  await host.screenshot({ path: `${OUT}/cameras-off.png` }); await wait(3000);
+  await camera(host, "Start video"); await camera(partner, "Start video"); await expectTiles("both on again", "video video video video");
   await wait(SECONDS * 1000);
   await host.getByRole("button", { name: "End for both" }).click();
   await host.getByRole("dialog").getByRole("button", { name: "End for both" }).click();
