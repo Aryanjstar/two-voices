@@ -87,6 +87,11 @@ async function endEmptyCalls(now: Date): Promise<void> {
       );
       if (now.getTime() - lastLeft < EMPTY_LIMIT_MS) return;
 
+      if (locked.recordingStatus === "none") {
+        await applyCallEvent(call.id, { type: "reopened", at: now }, tx);
+        return;
+      }
+
       await applyCallEvent(
         call.id,
         { type: "ended", reason: "both_left", at: now },

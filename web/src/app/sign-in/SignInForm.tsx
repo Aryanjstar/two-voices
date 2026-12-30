@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/ui/auth-client";
 import { authErrorMessage, oauthErrorMessage } from "@/ui/auth-errors";
+import { signInPath } from "@/ui/safe-next";
 import { GoogleMark } from "@/ui/SiteChrome";
 
 export function SignInForm({
@@ -34,7 +35,7 @@ export function SignInForm({
             authClient.signIn.social({
               provider: "google",
               callbackURL: nextPath,
-              errorCallbackURL: "/sign-in",
+              errorCallbackURL: signInPath(nextPath),
             })
           }
         >

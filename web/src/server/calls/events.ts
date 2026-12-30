@@ -7,6 +7,7 @@ export type CallEndReason = "host_ended" | "both_left" | "time_limit" | "error";
 
 export type CallStatusEvent =
   | { type: "started"; at?: Date }
+  | { type: "reopened"; at?: Date }
   | { type: "ended"; reason: CallEndReason; at?: Date }
   | { type: "cancelled"; at?: Date }
   | { type: "expired"; at?: Date };
@@ -40,6 +41,17 @@ async function applyCallEventTx(
       })
       .where(eq(calls.id, callId));
     log("call.started", { call_id: callId });
+    return;
+  }
+
+  // Both met but left with nothing recorded: the same link works again.
+  if (event.type === "reopened") {
+    if (call.status !== "live" || call.recordingStatus !== "none") return;
+    await tx
+      .update(calls)
+      .set({ status: "open", startedAt: null, updatedAt: at })
+      .where(eq(calls.id, callId));
+    log("call.reopened", { call_id: callId });
     return;
   }
 

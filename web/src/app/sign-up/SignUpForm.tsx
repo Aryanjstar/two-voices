@@ -6,6 +6,7 @@ import { passwordProblems } from "@/server/password";
 import { authClient } from "@/ui/auth-client";
 import { authErrorMessage } from "@/ui/auth-errors";
 import { PasswordRules } from "@/ui/PasswordRules";
+import { signInPath } from "@/ui/safe-next";
 import { GoogleMark } from "@/ui/SiteChrome";
 
 export function SignUpForm({
@@ -34,7 +35,7 @@ export function SignUpForm({
             authClient.signIn.social({
               provider: "google",
               callbackURL: nextPath,
-              errorCallbackURL: "/sign-in",
+              errorCallbackURL: signInPath(nextPath),
             })
           }
         >

@@ -141,8 +141,8 @@ async function applyWebhookEvent(event: WebhookEvent): Promise<void> {
     return;
   }
 
-  // With nothing recorded, a refresh or a short network cut must not end it here:
-  // the ticker ends it once both have been gone for two minutes.
+  // With nothing recorded, a refresh or a short network cut must not end it:
+  // the link works until the host ends the call.
   if (
     event.event === "room_finished" &&
     call.status === "live" &&

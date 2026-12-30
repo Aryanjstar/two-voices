@@ -61,6 +61,11 @@ async function InviteOpenContent({
       />
     );
   }
+  // The two people in the call always get back in: lobby, or result once it ended.
+  const existing = session?.user
+    ? await getCallForInvite(session.user.id, code)
+    : null;
+  if (existing?.status === "ended") redirect(`/c/${existing.id}`);
   if (invite.status === "expired") {
     return (
       <LinkProblem
@@ -81,7 +86,6 @@ async function InviteOpenContent({
   }
 
   if (session?.user) {
-    const existing = await getCallForInvite(session.user.id, code);
     if (existing) redirect(`/c/${existing.id}/lobby`);
     if (!invite.seatFree) {
       return (

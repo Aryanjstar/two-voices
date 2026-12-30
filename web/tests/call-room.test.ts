@@ -199,7 +199,7 @@ describe("call room", () => {
     expect(row?.endedAt).toBeTruthy();
   });
 
-  test("2.10 both leaving ends the call after 2 minutes", async () => {
+  test("2.10 both leaving ends a recorded call; with nothing recorded the link still works", async () => {
     const { host, call, hostSeat, partnerSeat } = await pairedCall();
     const now = Math.floor(Date.now() / 1000);
     await postWebhook({
@@ -247,6 +247,13 @@ describe("call room", () => {
       .where(eq(callParticipants.callId, call.id));
 
 
+    await runTickerOnce();
+    expect((await getCallFor(host.user.id, call.id))?.status).toBe("open");
+
+    await db
+      .update(calls)
+      .set({ status: "live", recordingStatus: "recording" })
+      .where(eq(calls.id, call.id));
     await runTickerOnce();
     const view = await getCallFor(host.user.id, call.id);
     expect(view?.status).toBe("ended");

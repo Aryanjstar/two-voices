@@ -49,6 +49,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 
 | # | Covers | Kind | Test | Expected |
 |---|---|---|---|---|
+| 1.23 | FR-1.2, FR-1.4 | D | Google sign-in from an invite succeeds; then fails because the email has a password | Returns to the invite and can join; the failure page still remembers the invite |
 | 2.1 | FR-2.1 | E | Mic blocked, then allowed | Join disabled with steps, then enabled |
 | 2.2 | FR-2.1 | E | Silent microphone file | Page says it has not heard you; Join still works, so a quiet voice is never locked out |
 | 2.3 | FR-2.2 | E | Headphones left at no, then yes | Echo cancellation on, then all processing off |
@@ -62,7 +63,7 @@ Every requirement in the [PRD](./PRD.md) has at least one test here. A slice is 
 | 2.7 | FR-2.4 | E | Reload; then open a second tab | Same seat; older tab says it was replaced |
 | 2.8 | FR-2.5 | D | Call started 60 minutes ago (clock moved) | Ended by the ticker within 30 seconds |
 | 2.9 | FR-2.5 | L | A fourth call at capacity | `AT_CAPACITY` in the lobby |
-| 2.10 | Edge | L | Both close the tab | Ends after 2 minutes |
+| 2.10 | Edge | L | Both close the tab | A recorded call ends after 2 minutes and its files are prepared. With nothing recorded, the same link still works |
 | 2.11 | API | D | Webhook with a bad signature; the same one twice; events out of order | Refused; ignored; state never goes back |
 | 2.12 | Section 8 | L | Voice delay in India on Wi-Fi | Number recorded; target under 250 ms |
 | 2.13 | FR-2.4 | L | UDP blocked; then everything except port 443 blocked | The call still connects through the relay |
